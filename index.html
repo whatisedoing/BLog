@@ -772,9 +772,10 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
 </div>
 
 
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
 <script>
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
@@ -1041,6 +1042,7 @@ const ICON = {
   mdiCylinder: "M12 2C9.89 2 3 2.29 3 6V18C3 21.71 9.89 22 12 22C14.11 22 21 21.71 21 18V6C21 2.29 14.11 2 12 2M12 10C13.38 10 16.8 9.87 19 8.75V15.25C16.8 14.13 13.38 14 12 14S7.2 14.13 5 15.25V8.75C7.2 9.87 10.62 10 12 10M12 4C15.87 4 19 4.89 19 6C19 7.11 15.87 8 12 8C8.13 8 5 7.11 5 6C5 4.89 8.13 4 12 4M12 20C8.13 20 5 19.11 5 18C5 16.9 8.13 16 12 16C15.87 16 19 16.9 19 18C19 19.11 15.87 20 12 20Z",
   mdiBottleSoda: "M15 11V20A2 2 0 0 1 13 22H11A2 2 0 0 1 9 20V11A2 2 0 0 1 9.6 9.58C11.1 7.89 11 4 11 4H10V2H14V4H13S12.9 7.89 14.4 9.58A2 2 0 0 1 15 11Z",
   mdiFaucet: "M19 14V16H16V14.28L19 14M19 13C19 11.9 18 11 16.8 11H10V10H5V21H10V13.91L19 13M5 9H10V7L15.36 5.21C15.74 5.09 16 4.73 16 4.33C16 3.68 15.36 3.23 14.75 3.45L5 7V9Z",
+  mdiFlightTray: "M3.6,4.2H20.4A2.6,2.6 0 0,1 23,6.8V17.2A2.6,2.6 0 0,1 20.4,19.8H3.6A2.6,2.6 0 0,1 1,17.2V6.8A2.6,2.6 0 0,1 3.6,4.2M3.6,6.1A0.7,0.7 0 0,0 2.9,6.8V17.2A0.7,0.7 0 0,0 3.6,17.9H20.4A0.7,0.7 0 0,0 21.1,17.2V6.8A0.7,0.7 0 0,0 20.4,6.1M7,6.9A2.5,2.5 0 0,1 9.5,9.4A2.5,2.5 0 0,1 7,11.9A2.5,2.5 0 0,1 4.5,9.4A2.5,2.5 0 0,1 7,6.9M13.6,6.9A2.5,2.5 0 0,1 16.1,9.4A2.5,2.5 0 0,1 13.6,11.9A2.5,2.5 0 0,1 11.1,9.4A2.5,2.5 0 0,1 13.6,6.9M7,12.6A2.5,2.5 0 0,1 9.5,15.1A2.5,2.5 0 0,1 7,17.6A2.5,2.5 0 0,1 4.5,15.1A2.5,2.5 0 0,1 7,12.6M13.6,12.6A2.5,2.5 0 0,1 16.1,15.1A2.5,2.5 0 0,1 13.6,17.6A2.5,2.5 0 0,1 11.1,15.1A2.5,2.5 0 0,1 13.6,12.6Z",
   mdiGlassTulip: "M8,2H16C15.67,2.67 15.33,3.33 15.58,5C15.83,6.67 16.67,9.33 16.25,10.74C15.83,12.14 14.17,12.28 13.33,13.86C12.5,15.44 12.5,18.47 13.08,19.9C13.67,21.33 14.83,21.17 15.42,21.25C16,21.33 16,21.67 16,22H8C8,21.67 8,21.33 8.58,21.25C9.17,21.17 10.33,21.33 10.92,19.9C11.5,18.47 11.5,15.44 10.67,13.86C9.83,12.28 8.17,12.14 7.75,10.74C7.33,9.33 8.17,6.67 8.42,5C8.67,3.33 8.33,2.67 8,2M10,4C10,5.19 9.83,6.17 9.64,7H14.27C14.13,6.17 14,5.19 14,4H10Z",
   mdiBeer: "M4,2H19L17,22H6L4,2M6.2,4L7.8,20H8.8L7.43,6.34C8.5,6 9.89,5.89 11,7C12.56,8.56 15.33,7.69 16.5,7.23L16.8,4H6.2Z",
   mdiHops: "M21,12C21,12 12.5,10 12.5,2C12.5,2 21,2 21,12M3,12C3,2 11.5,2 11.5,2C11.5,10 3,12 3,12M12,6.5C12,6.5 13,8.66 15,10.5C14.76,14.16 12,16 12,16C12,16 9.24,14.16 9,10.5C11,8.66 12,6.5 12,6.5M20.75,13.25C20.75,13.25 20,17 18,19C18,19 15.53,17.36 14.33,14.81C15.05,13.58 15.5,12.12 15.75,11.13C17.13,12.18 18.75,13 20.75,13.25M15.5,18.25C14.5,20.25 12,21.75 12,21.75C12,21.75 9.5,20.25 8.5,18.25C8.5,18.25 9.59,17.34 10.35,15.8C10.82,16.35 11.36,16.79 12,17C12.64,16.79 13.18,16.35 13.65,15.8C14.41,17.34 15.5,18.25 15.5,18.25M3.25,13.25C5.25,13 6.87,12.18 8.25,11.13C8.5,12.12 8.95,13.58 9.67,14.81C8.47,17.36 6,19 6,19C4,17 3.25,13.25 3.25,13.25Z",
@@ -1118,7 +1120,7 @@ function attachAll(){
 }
 
 /* ---------- serving style icons ---------- */
-const SERVINGS = [["Can", "mdiCylinder", 24], ["Bottle", "mdiBottleSoda", 24], ["Draft", "mdiFaucet", 24], ["Flight", "mdiGlassTulip", 24], ["Other", "mdiGlassMug", 24]];
+const SERVINGS = [["Can", "mdiCylinder", 24], ["Bottle", "mdiBottleSoda", 24], ["Draft", "mdiFaucet", 24], ["Flight", "mdiFlightTray", 24], ["Other", "mdiGlassMug", 24]];
 function buildServing(){
   SERVINGS.forEach(([v, icon, size]) => {
     const b = document.createElement("button");
@@ -1228,7 +1230,7 @@ const L_VENUE = [10, 25, 50, 100, 150, 250, 500];
 addBadge("Volume", "checkins", "Regular", "mdiBeer", L_CHECKINS, "check-ins", c => c.id);
 addBadge("Volume", "beers", "Taste Tester", "mdiGlassTulip", L_BEERS, "different beers", c => c.beer_id);
 [["Can", "Can Collector", "mdiCylinder", L_SERVE], ["Bottle", "Bottle Opener", "mdiBottleSoda", L_SERVE_SMALL],
- ["Draft", "Draft Pick", "mdiFaucet", L_SERVE], ["Flight", "Flight Club", "mdiGlassTulip", L_SERVE_SMALL],
+ ["Draft", "Draft Pick", "mdiFaucet", L_SERVE], ["Flight", "Flight Club", "mdiFlightTray", L_SERVE_SMALL],
  ["Other", "Odds and Ends", "mdiGlassMug", L_CROWLER]].forEach(([sv, nm, ic, lv]) =>
   addBadge("Serving style", "serve-" + sv, nm, ic, lv, "drinks served as " + sv.toLowerCase(),
     c => SERVE_MAP[c.serving_style] === sv ? c.id : null));
