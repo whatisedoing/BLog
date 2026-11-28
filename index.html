@@ -134,15 +134,15 @@ body.onhome header{position:relative;z-index:2}
 #home .wm{font-size:clamp(1.6rem,4.1dvh,2rem);font-weight:bold;letter-spacing:-.5px;color:#f6ecd6;line-height:1;
   text-shadow:0 0 14px rgba(255,240,200,.45)}
 #home .wm em{font-style:italic;font-weight:normal;color:#e8c179}
-#home .cap{margin-top:clamp(6px,1.4dvh,12px);font-size:.62rem;letter-spacing:3.4px;text-transform:uppercase;color:var(--muted);font-family:system-ui,sans-serif}
-#home .ledger{display:flex;margin-top:clamp(10px,2.4dvh,22px);padding:clamp(10px,1.9dvh,17px) 0 clamp(9px,1.7dvh,15px);
+#home .cap{margin-top:clamp(4px,1.2dvh,12px);font-size:.62rem;letter-spacing:3.4px;text-transform:uppercase;color:var(--muted);font-family:system-ui,sans-serif}
+#home .ledger{display:flex;margin-top:clamp(8px,2.2dvh,22px);padding:clamp(8px,1.7dvh,17px) 0 clamp(7px,1.5dvh,15px);
   border-top:1px solid rgba(209,160,73,.26);border-bottom:1px solid rgba(209,160,73,.26)}
 #home .lg{flex:1;text-align:center;position:relative}
 #home .lg+.lg:before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:1px;background:rgba(209,160,73,.18)}
 #home .lg b{display:block;font-size:clamp(1.45rem,3.3dvh,1.8rem);font-weight:normal;line-height:1.05;color:#e2b662}
 #home .lg span{display:block;margin-top:4px;font-size:.6rem;letter-spacing:2.2px;text-transform:uppercase;color:var(--muted);font-family:system-ui,sans-serif}
 #home .shelf{margin:auto 0}
-#home .sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+#home .sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:clamp(5px,1dvh,9px)}
 #home .sh .t{font-size:.63rem;letter-spacing:3.2px;text-transform:uppercase;color:var(--muted);font-family:system-ui,sans-serif}
 #home button.link{width:auto;margin:0;padding:2px 0;border:none;background:none;color:var(--brass);
   font-size:.63rem;letter-spacing:2.4px;text-transform:uppercase;font-family:system-ui,sans-serif}
@@ -150,7 +150,7 @@ body.onhome header{position:relative;z-index:2}
 #home .c{width:auto;min-width:0;margin:0;text-align:left;background:rgba(32,23,16,.78);border:1px solid rgba(209,160,73,.2);
   border-radius:13px;padding:7px 7px 10px;color:inherit;font-size:1rem}
 #home .c:hover{background:rgba(44,32,22,.85);border-color:rgba(209,160,73,.45)}
-#home .im{height:clamp(56px,12.2dvh,112px);border-radius:9px;overflow:hidden;position:relative;display:grid;place-items:center;
+#home .im{height:clamp(50px,11.2dvh,108px);border-radius:9px;overflow:hidden;position:relative;display:grid;place-items:center;
   background:repeating-linear-gradient(135deg,rgba(255,255,255,.014) 0 3px,transparent 3px 7px),linear-gradient(160deg,#2c2118,#191209)}
 #home .im img{width:100%;height:100%;object-fit:cover;display:block}
 #home .im svg{width:62px;height:82px;opacity:.42}
@@ -200,7 +200,9 @@ body.onsearch{overflow:hidden}
   background:rgba(36,26,19,.8);display:grid;place-items:center;color:var(--muted)}
 #search .x svg{width:17px;height:17px;fill:currentColor}
 #search .sp{width:38px;flex:none}
-#sBody{flex:1;min-height:0;overflow-y:auto;padding:0 16px 6px;display:flex;flex-direction:column;justify-content:flex-end;gap:15px}
+#sBody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 16px;
+  display:flex;flex-direction:column;gap:15px}
+#sBody > *:first-child{margin-top:auto}
 #search .lab{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
 #search .lab .t{font-size:.63rem;letter-spacing:3.2px;text-transform:uppercase;color:var(--muted);font-family:system-ui,sans-serif}
 #search .lab .a{font-size:.63rem;letter-spacing:2.4px;text-transform:uppercase;color:var(--brass);font-family:system-ui,sans-serif}
@@ -273,6 +275,9 @@ body.onsearch{overflow:hidden}
 #ci .cicam{position:absolute;right:16px;top:150px;width:46px;height:46px;border-radius:50%;background:rgba(10,7,5,.6);
   border:1px solid rgba(209,160,73,.6);display:grid;place-items:center;color:var(--brass);cursor:pointer}
 #ci .cicam svg{width:21px;height:21px}
+#ci .cipick{position:absolute;right:16px;top:98px;width:40px;height:40px;border-radius:50%;background:rgba(10,7,5,.6);
+  border:1px solid rgba(209,160,73,.45);display:grid;place-items:center;color:var(--brass);cursor:pointer}
+#ci .cipick svg{width:19px;height:19px}
 #ci .cirm{position:absolute;right:16px;top:204px;width:auto;margin:0;padding:6px 11px;border-radius:999px;
   background:rgba(10,7,5,.6);border:1px solid rgba(209,160,73,.45);color:var(--brass);font-size:.68rem;letter-spacing:.6px}
 #ci .ciid{position:absolute;left:16px;right:70px;bottom:12px}
@@ -293,18 +298,18 @@ body.onsearch{overflow:hidden}
 #ci .track{position:relative;height:34px;margin:8px 2px 0}
 #ci .ticks{position:absolute;left:14px;right:14px;top:9px;height:16px;pointer-events:none;
   background:repeating-linear-gradient(90deg,rgba(209,160,73,.45) 0 1px,transparent 1px 10%)}
-#ci input[type=range]{-webkit-appearance:none;appearance:none;position:relative;width:100%;height:34px;margin:0;padding:0;
+#ci .track input[type=range]{-webkit-appearance:none;appearance:none;position:relative;width:100%;height:34px;margin:0;padding:0;
   background:none;border:none}
-#ci input[type=range]:focus{outline:none;box-shadow:none}
-#ci input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;
+#ci .track input[type=range]:focus{outline:none;box-shadow:none}
+#ci .track input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;
   background:linear-gradient(90deg,var(--brass) 0 var(--p,60%),#4b3a26 var(--p,60%) 100%)}
-#ci input[type=range]::-moz-range-track{height:4px;border-radius:2px;
+#ci .track input[type=range]::-moz-range-track{height:4px;border-radius:2px;
   background:linear-gradient(90deg,var(--brass) 0 var(--p,60%),#4b3a26 var(--p,60%) 100%)}
-#ci input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-14px;border-radius:50%;
+#ci .track input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-14px;border-radius:50%;
   border:2px solid var(--brass);box-shadow:0 3px 10px rgba(0,0,0,.65);
   background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23d1a049' d='M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z'/></svg>") center/15px 15px no-repeat,
     radial-gradient(circle at 36% 30%,#3d6c58,#1f3a30)}
-#ci input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;border:2px solid var(--brass);
+#ci .track input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;border:2px solid var(--brass);
   background:radial-gradient(circle at 36% 30%,#3d6c58,#1f3a30)}
 #ci .ends{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);padding:0 2px;font-family:system-ui,sans-serif}
 #ci .grp{margin-top:16px;background:var(--leather);border:1px solid var(--line);border-radius:16px;overflow:hidden}
@@ -337,10 +342,84 @@ body.onsearch{overflow:hidden}
   box-shadow:0 1px 0 rgba(255,255,255,.42) inset,0 -2px 0 rgba(0,0,0,.26) inset,0 10px 26px rgba(201,147,60,.26)}
 #ci #saveMsg{margin-top:8px;text-align:center}
 #ci .offscr{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+/* beer details inside the check-in page */
+#ciFields{padding:13px 14px 14px}
+#ciFields .gh{margin-bottom:10px}
+#ciFields #scanBtn{margin:0 0 12px;border-radius:11px;padding:11px 0;border:1px solid rgba(209,160,73,.55);
+  background:linear-gradient(180deg,#36604e,#1f3a30);color:#f3e7d0;font-size:.92rem;letter-spacing:.4px}
+#ciFields #scanBtn:hover{background:linear-gradient(180deg,#3d6c58,#254437)}
+#ciFields .bf2{display:grid;grid-template-columns:1fr;gap:9px}
+#ciFields .bf2.two{grid-template-columns:1fr 1fr;margin-top:9px}
+#ciFields .f{min-width:0;background:rgba(17,12,8,.55);border:1px solid var(--line);border-radius:11px;padding:7px 11px 8px}
+#ciFields .f:focus-within{border-color:rgba(209,160,73,.7);background:rgba(23,17,12,.75)}
+#ciFields .f label{display:block;margin:0 0 1px;font-size:.58rem;letter-spacing:1.8px;text-transform:uppercase;
+  color:var(--muted);font-family:system-ui,sans-serif}
+#ciFields .f input,#ciFields .f select{margin:0;padding:2px 0;border:none;background:none;border-radius:0;
+  font-size:.95rem;color:var(--parchment);width:100%}
+#ciFields .f input:focus,#ciFields .f select:focus{outline:none;box-shadow:none}
+#ciFields .f select{padding-right:14px}
+#ciFields .f input::placeholder{color:#6c5c46}
+#ciFields .chips.qp{margin:9px 0 0;max-height:none}
+#ciFields .chips.qp .chip{padding:6px 12px;font-size:.76rem;max-width:47%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ciFields .chips.qp .chip.on{background:linear-gradient(180deg,#36604e,#1f3a30);border:2px solid rgba(209,160,73,.85);
+  color:#f3e7d0;padding:5px 11px}
+#ciFields .res{margin-top:8px}
+#ciFields .res .meta{font-size:.76rem}
+/* rating stepper */
+#ci .rateline{display:flex;align-items:center;gap:6px;margin-top:6px}
+#ci .rstep{flex:none;width:40px;height:40px;margin:0;padding:0;border-radius:50%;
+  border:1px solid rgba(209,160,73,.45);background:rgba(23,17,13,.7);color:var(--brass);display:grid;place-items:center}
+#ci .rstep:hover{background:rgba(44,32,22,.9)}
+#ci .rstep:disabled{opacity:.3}
+#ci .rstep svg{width:19px;height:19px;fill:currentColor}
+#ci .rateline .track{flex:1;min-width:0;margin:0}
 #ciVenues .chip.on{background:linear-gradient(180deg,#36604e,#1f3a30);border:2px solid rgba(209,160,73,.85);color:#f3e7d0;padding:7px 13px}
 button.taglink{width:auto;margin:0;padding:0;border:none;background:none;color:var(--brass);font-size:inherit;
   font-family:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(209,160,73,.45)}
 button.taglink:hover{background:none;text-decoration-color:var(--brass)}
+.lsearch{margin-top:4px}
+.lsearch input{margin:0}
+.lsearch input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+#logHint{margin-top:7px}
+#logSort{margin:10px 0 0}
+.lrow .when{color:var(--muted);font-size:.78rem;white-space:nowrap}
+#bmodal{position:fixed;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;padding:26px;
+  background:rgba(8,5,3,.78);backdrop-filter:blur(3px)}
+.bmcard{position:relative;width:100%;max-width:330px;border-radius:20px;padding:20px 20px 16px;text-align:center;
+  background:radial-gradient(120% 90% at 50% 0%,#33261a,#1d150f 70%);border:1px solid rgba(209,160,73,.5);
+  box-shadow:0 26px 60px rgba(0,0,0,.7);touch-action:pan-y;overflow:hidden}
+.bmcard:before{content:"";position:absolute;left:50%;top:-40px;transform:translateX(-50%);width:260px;height:200px;
+  background:radial-gradient(50% 50% at 50% 50%,rgba(209,160,73,.28),transparent 70%);pointer-events:none}
+.bmnav{position:relative;display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+.bmnav button{width:34px;height:34px;margin:0;padding:0;border-radius:50%;border:1px solid rgba(209,160,73,.35);
+  background:rgba(17,12,8,.6);color:var(--brass);font-size:1.2rem;line-height:1}
+.bmnav button:disabled{opacity:.25}
+.bmnav span{font-size:.68rem;letter-spacing:2.4px;text-transform:uppercase;color:var(--muted);font-family:system-ui,sans-serif}
+.bmmedal{position:relative;width:104px;height:104px;margin:6px auto 12px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 34% 28%,color-mix(in srgb,var(--c,#d1a049) 85%,#fff 15%),var(--c,#d1a049) 62%,#1d150f 130%);
+  box-shadow:0 0 0 2px rgba(17,12,8,.9),0 0 0 4px var(--c,#d1a049),0 10px 26px rgba(0,0,0,.6)}
+.bmmedal svg{width:52px;height:52px;fill:#1b1209}
+.bmkicker{font-size:.64rem;letter-spacing:3.4px;text-transform:uppercase;color:var(--brass);font-family:system-ui,sans-serif}
+.bmname{font-size:1.45rem;line-height:1.2;margin-top:6px;color:var(--parchment)}
+.bmlevel{margin-top:5px;font-size:.84rem;color:var(--muted);font-family:system-ui,sans-serif}
+.bmdots{display:flex;justify-content:center;gap:6px;margin-top:14px;min-height:7px}
+.bmdots i{width:7px;height:7px;border-radius:50%;background:rgba(209,160,73,.3)}
+.bmdots i.on{background:var(--brass)}
+.bmhint{margin-top:12px;font-size:.68rem;color:#6f5f49;font-family:system-ui,sans-serif}
+/* recent badges on the home screen */
+#home .hb{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:clamp(6px,1.2dvh,10px)}
+@media (max-height:690px){#home .hb{display:none}}
+#home .hbi{display:flex;align-items:center;gap:7px;min-width:0;padding:clamp(5px,.9dvh,7px) 8px;border-radius:11px;
+  background:rgba(32,23,16,.7);border:1px solid rgba(209,160,73,.22)}
+#home .hbm{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 34% 28%,color-mix(in srgb,var(--c,#d1a049) 85%,#fff 15%),var(--c,#d1a049) 70%)}
+#home .hbm svg{width:13px;height:13px;fill:#1b1209}
+#home .hbt{min-width:0}
+#home .hbt b{display:block;font-weight:normal;font-size:.68rem;line-height:1.15;color:var(--parchment);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:system-ui,sans-serif}
+#home .hbt span{display:block;font-size:.6rem;color:var(--muted);font-family:system-ui,sans-serif}
+/* badge sorting */
+#badgeSort{margin:10px 0 0}
 .hidden{display:none !important}
 </style>
 </head>
@@ -399,25 +478,24 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
           <div class="whenwrap"><span id="ciWhen">&nbsp;</span><svg viewBox="0 0 24 24" class="cv" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
             <input id="when" type="datetime-local" aria-label="Date and time of this check-in"></div>
         </div>
-        <label class="cicam" for="photo" aria-label="Add a photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2.4"/><circle cx="12" cy="13" r="3.4"/><path d="M8 6l1.6-2.4h4.8L16 6"/></svg></label>
+        <label class="cicam" for="photoCam" aria-label="Take a photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2.4"/><circle cx="12" cy="13" r="3.4"/><path d="M8 6l1.6-2.4h4.8L16 6"/></svg></label>
+        <label class="cipick" for="photo" aria-label="Choose a photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.4"/><circle cx="8.6" cy="10" r="1.9"/><path d="M4 17l5-5 3.2 3.2L16 11l4 4.6"/></svg></label>
         <button id="ciRm" type="button" class="cirm hidden">Remove photo</button>
         <div class="ciid"><div class="n" id="ciName">New beer</div><div class="b" id="ciSub"></div></div>
       </div>
 
       <div class="cipad">
-        <div class="cimeta"><span id="ciAvg"></span><button id="ciEdit" type="button" class="link">Edit details</button></div>
-
-        <section id="ciFields" class="card hidden">
-          <button id="scanBtn" class="scan" type="button">Scan a barcode</button>
-          <div id="scanNote" class="meta" style="margin-top:8px"></div>
-          <div id="bf"></div>
-        </section>
+        <div class="cimeta"><span id="ciAvg"></span></div>
 
         <div class="ratebox">
           <div class="rnum"><span id="ratingNum">3.00</span><em>/ 5</em></div>
           <span id="starsOut" class="stars" style="--p:60%">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
-          <div class="track"><div class="ticks"></div>
-            <input id="rating" type="range" min="0.25" max="5" step="0.25" value="3" aria-label="Rating"></div>
+          <div class="rateline">
+            <button id="rDown" type="button" class="rstep" aria-label="Lower the rating by a quarter star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v2H5z"/></svg></button>
+            <div class="track"><div class="ticks"></div>
+              <input id="rating" type="range" min="0.25" max="5" step="0.25" value="3" aria-label="Rating"></div>
+            <button id="rUp" type="button" class="rstep" aria-label="Raise the rating by a quarter star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button>
+          </div>
           <div class="ends"><span>0</span><span>5</span></div>
         </div>
 
@@ -433,11 +511,19 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
             <div id="venueBox" class="hidden"><input id="vname" autocomplete="off" placeholder="Bar, restaurant, or home"><input id="vcity" autocomplete="off" placeholder="City"></div></div>
         </div>
 
+        <section id="ciFields" class="card">
+          <div class="gh"><span class="t">Beer details</span></div>
+          <button id="scanBtn" class="scan" type="button">Scan a barcode</button>
+          <div id="scanNote" class="meta" style="margin-top:8px"></div>
+          <div id="bf"></div>
+        </section>
+
         <div style="display:none"><div id="photoPrev" class="phprev hidden"><img id="photoImg" alt=""><button id="photoClear" type="button" class="quiet">Remove photo</button></div></div>
       </div>
     </div>
     <div class="cidock"><button id="saveBtn">Save check-in</button><div id="saveMsg" class="msg"></div></div>
     <input id="photo" type="file" accept="image/*" class="offscr">
+    <input id="photoCam" type="file" accept="image/*" capture="environment" class="offscr">
   </section>
 
   <section id="home" class="hidden">
@@ -453,6 +539,7 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
     <div class="shelf">
       <div class="sh"><span class="t">Lately</span><button id="hAll" type="button" class="link">See all</button></div>
       <div id="hCards" class="cards"></div>
+      <div id="hBadges" class="hb"></div>
     </div>
     <button id="hCheckin" type="button" class="cta">Check in a beer</button>
     <div class="row">
@@ -472,11 +559,24 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
   </section>
 
   <main id="app" class="hidden">
-    <h2>Recent check-ins</h2>
-    <section class="card" id="recent"></section>
+    <div class="lsearch">
+      <input id="logSearch" type="search" autocomplete="off" placeholder="Search beers, breweries, venues, notes, dates">
+      <div id="logHint" class="meta">Try a brewery, a flavour, a venue, a year, or a month like "Nov 2025".</div>
+    </div>
 
-    <h2>Your beers</h2>
-    <section class="card" id="beerList"></section>
+    <div id="logResults" class="hidden">
+      <h2 id="logResTitle">Results</h2>
+      <div id="logSort" class="chips"></div>
+      <section class="card" id="logList"></section>
+    </div>
+
+    <div id="logDefault">
+      <h2>Recent check-ins</h2>
+      <section class="card" id="recent"></section>
+
+      <h2>Your beers</h2>
+      <section class="card" id="beerList"></section>
+    </div>
   </main>
 
   <section id="detail" class="hidden">
@@ -508,9 +608,24 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
     <h2>Badges</h2>
     <div id="scopeTabs" class="tabs" style="margin-top:0"><button class="tab quiet on" data-scope="all">All time</button><button class="tab quiet" data-scope="since">Since BeerLog</button></div>
     <div id="badgeSummary" class="meta"></div>
+    <div id="badgeSort" class="chips"></div>
     <div id="badgeList"></div>
   </section>
 
+</div>
+
+<div id="bmodal" class="hidden" role="dialog" aria-modal="true" aria-label="Badges earned">
+  <div class="bmcard">
+    <div class="bmnav"><button id="bmPrev" type="button" aria-label="Previous badge">&#8249;</button>
+      <span id="bmCount"></span>
+      <button id="bmNext" type="button" aria-label="Next badge">&#8250;</button></div>
+    <div class="bmmedal" id="bmMedal"></div>
+    <div class="bmkicker" id="bmKicker">Badge earned</div>
+    <div class="bmname" id="bmName"></div>
+    <div class="bmlevel" id="bmLevel"></div>
+    <div class="bmdots" id="bmDots"></div>
+    <div class="bmhint">Tap anywhere outside to close</div>
+  </div>
 </div>
 
 <div id="scrim" class="hidden"></div>
@@ -585,6 +700,7 @@ function starsEl(r){
 
 /* ---------- beer fields (shared by the log form and the edit panel) ---------- */
 function bfHTML(p){
+  if (p === "b") return bfRich(p);
   return `
   <label for="${p}name">Beer</label>
   <input id="${p}name" autocomplete="off" placeholder="Beer name">
@@ -613,6 +729,63 @@ function bfHTML(p){
   </details>`;
 }
 
+function bfRich(p){
+  const f = (id, label, inner) => `<div class="f"><label for="${p}${id}">${label}</label>${inner}</div>`;
+  const txt = (id, ph, extra) => `<input id="${p}${id}" autocomplete="off" placeholder="${ph || ""}"${extra || ""}>`;
+  return `
+  <div class="bf2">
+    ${f("name", "Beer", txt("name", "Beer name"))}
+    ${f("brewery", "Brewery", txt("brewery", "Type to look it up"))}
+  </div>
+  <div id="${p}pills" class="chips qp"></div>
+  <div id="${p}res" class="res"></div>
+  <div class="bf2 two">
+    ${f("style", "Style", txt("style", "e.g. West Coast IPA"))}
+    ${f("fam", "Family", `<select id="${p}fam"><option value="">None</option>${FAMILIES.map(x => `<option>${x}</option>`).join("")}</select>`)}
+    ${f("city", "City", txt("city", "Winnipeg"))}
+    ${f("region", "Province or state", txt("region", "Manitoba"))}
+    ${f("country", "Country", txt("country", "Canada"))}
+    ${f("type", "Brewery type", txt("type", "micro"))}
+    ${f("abv", "ABV %", `<input id="${p}abv" type="number" step="0.1" min="0" max="70" inputmode="decimal" placeholder="—">`)}
+    ${f("ibu", "IBU", `<input id="${p}ibu" type="number" step="1" min="0" max="200" inputmode="numeric" placeholder="—">`)}
+    ${f("barcode", "Barcode", txt("barcode", "—", ' inputmode="numeric"'))}
+    ${f("web", "Website", txt("web", "—", ' inputmode="url"'))}
+  </div>`;
+}
+
+/* quick pills: the breweries you reach for most */
+const lcv = x => ((x == null ? "" : x) + "").trim().toLowerCase();
+function breweryPills(p){
+  const box = $(p + "pills"); if (!box) return;
+  box.innerHTML = "";
+  const score = {}, latest = {};
+  allCk.forEach(c => {
+    const b = beers.find(x => x.id === c.beer_id); if (!b || !b.brewery_name) return;
+    const k = b.brewery_name;
+    score[k] = (score[k] || 0) + 1;
+    const t = new Date(c.checked_in_at).getTime();
+    if (!latest[k] || t > latest[k]) latest[k] = t;
+  });
+  const now = Date.now();
+  const names = Object.keys(score).sort((a, b) => {
+    const rank = k => score[k] + 14 / (1 + (now - (latest[k] || 0)) / 2592e6);
+    return rank(b) - rank(a);
+  }).slice(0, 6);
+  if (!names.length) return;
+  const cur = lcv($(p + "brewery").value);
+  names.forEach(name => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip" + (cur && cur === lcv(name) ? " on" : ""); b.textContent = name;
+    b.addEventListener("click", () => {
+      const rec = beers.find(x => lcv(x.brewery_name) === lcv(name) && (x.brewery_city || x.brewery_country))
+               || beers.find(x => lcv(x.brewery_name) === lcv(name));
+      if (rec) useOwnBrewery(p, rec); else $(p + "brewery").value = name;
+      breweryPills(p);
+      if (typeof ciRefresh === "function") ciRefresh();
+    });
+    box.appendChild(b);
+  });
+}
 function fillBF(p, b){
   b = b || {};
   const set = (id, v) => { $(p + id).value = v ?? ""; };
@@ -622,7 +795,10 @@ function fillBF(p, b){
   $(p + "fam").dataset.manual = (b.style_family && b.style_family !== familyOf(b.style || "")) ? "1" : "";
   meta[p] = { id: b.open_brewery_db_id, lat: b.brewery_lat, lng: b.brewery_lng };
   $(p + "res").textContent = "";
-  if (p === "b"){ renderFlav(); if (typeof ciRefresh === "function") ciRefresh(); }
+  if (p === "b"){
+    breweryPills(p);
+    renderFlav(); if (typeof ciRefresh === "function") ciRefresh();
+  }
 }
 
 function readBF(p){
@@ -644,7 +820,7 @@ function pickBrewery(p, br){
   set("brewery", br.name); set("city", br.city); set("region", br.state_province || br.state);
   set("country", br.country); set("type", br.brewery_type); set("web", br.website_url);
   meta[p] = { id: br.id, lat: parseFloat(br.latitude) || null, lng: parseFloat(br.longitude) || null };
-  $(p + "more").open = true;
+  const mo = $(p + "more"); if (mo) mo.open = true;
   const box = $(p + "res"); box.innerHTML = "";
   box.appendChild(div("meta", "Filled from Open Brewery DB. You can edit anything that looks wrong."));
 }
@@ -715,12 +891,31 @@ function wireBF(p){
 /* ---------- rating slider and flavour chips ---------- */
 function updateRating(){
   const r = parseFloat($("rating").value);
+  const dn = $("rDown"), up = $("rUp");
+  if (dn) dn.disabled = r <= 0.25;
+  if (up) up.disabled = r >= 5;
   $("ratingNum").textContent = r.toFixed(2);
   const pct = (r / 5 * 100) + "%";
   $("starsOut").style.setProperty("--p", pct);
   $("rating").style.setProperty("--p", pct);
 }
-$("rating").addEventListener("input", updateRating);
+function buzz(ms){ try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+let lastRating = 3;
+$("rating").addEventListener("input", () => {
+  const v = parseFloat($("rating").value);
+  if (v !== lastRating){ lastRating = v; buzz(8); }
+  updateRating();
+});
+$("rating").addEventListener("touchstart", () => buzz(14), { passive: true });
+$("rating").addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") buzz(14); });
+function stepRating(d){
+  const r = $("rating");
+  const v = Math.max(0.25, Math.min(5, Math.round((parseFloat(r.value) + d) * 4) / 4));
+  if (v === parseFloat(r.value)) return;
+  r.value = v; lastRating = v; buzz(10); updateRating();
+}
+$("rDown").addEventListener("click", () => stepRating(-0.25));
+$("rUp").addEventListener("click", () => stepRating(0.25));
 
 
 /* ---------- icons (Material Design Icons, Apache 2.0) ---------- */
@@ -882,7 +1077,7 @@ async function fetchAllCheckins(){
   const out = [];
   for (let from = 0; ; from += 1000){
     const r = await db.from("checkins")
-      .select("id, beer_id, rating, serving_style, venue_name, venue_city, flavour_tags, checked_in_at, photo_url")
+      .select("id, beer_id, rating, serving_style, venue_name, venue_city, flavour_tags, notes, checked_in_at, photo_url")
       .order("checked_in_at", { ascending: true }).order("id").range(from, from + 999);
     if (r.error || !r.data) break;
     out.push(...r.data);
@@ -957,6 +1152,27 @@ function earnedKeys(){
   ["all", "since"].forEach(sc => computeBadges(sc).forEach(b => { for (let i = 1; i <= b.level; i++) out.add(sc + ":" + b.id + ":" + i); }));
   return out;
 }
+function badgeInfo(b, level, scope){
+  return { id: b.id, name: (scope === "since" ? "BeerLog " : "") + b.name, plain: b.name, group: b.group,
+    icon: b.icon, level: level, levels: b.tiers.length, unit: b.unit, need: b.tiers[level - 1],
+    scope: scope, when: b.dates[level - 1] || null };
+}
+function newBadgeDetails(before){
+  const out = [];
+  ["all", "since"].forEach(sc => computeBadges(sc).forEach(b => {
+    for (let i = 1; i <= b.level; i++) if (!before.has(sc + ":" + b.id + ":" + i)) out.push(badgeInfo(b, i, sc));
+  }));
+  return out.sort((a, b) => b.level - a.level);
+}
+function recentBadges(n){
+  const out = [];
+  ["all", "since"].forEach(sc => computeBadges(sc).forEach(b => {
+    for (let i = 1; i <= b.level; i++) if (b.dates[i - 1]) out.push(badgeInfo(b, i, sc));
+  }));
+  out.sort((a, b) => (a.when < b.when ? 1 : a.when > b.when ? -1 : b.level - a.level));
+  return out.slice(0, n || 3);
+}
+function countBadges(n){ return n === 1 ? "1 new badge" : n + " new badges"; }
 function newBadgeNames(before){
   const out = [];
   ["all", "since"].forEach(sc => computeBadges(sc).forEach(b => {
@@ -983,6 +1199,14 @@ function badgeRow(b){
   row.appendChild(medal); row.appendChild(body);
   return row;
 }
+let badgeSort = "category";
+const BADGE_SORTS = [["category", "Category"], ["recent", "Recently earned"], ["level", "Highest level"],
+  ["close", "Closest to next"], ["locked", "Not started"]];
+function badgeProgress(b){
+  if (!b.next) return -1;
+  const prev = b.level ? b.tiers[b.level - 1] : 0;
+  return (b.n - prev) / (b.next - prev);
+}
 function renderBadges(){
   const list = $("badgeList"); list.innerHTML = "";
   document.querySelectorAll("#scopeTabs .tab").forEach(b => b.classList.toggle("on", b.dataset.scope === badgeScope));
@@ -990,12 +1214,55 @@ function renderBadges(){
   const total = res.reduce((t, b) => t + b.tiers.length, 0), got = res.reduce((t, b) => t + b.level, 0);
   $("badgeSummary").textContent = got + " of " + total + " badge levels earned" +
     (badgeScope === "since" ? ". Counts only check-ins from " + fmtDate(BEERLOG_START.toISOString()) + " onward." : ".");
-  [...new Set(res.map(b => b.group))].forEach(g => {
-    const h = document.createElement("h2"); h.textContent = g; list.appendChild(h);
-    const card = document.createElement("section"); card.className = "card";
-    res.filter(b => b.group === g).forEach(b => card.appendChild(badgeRow(b)));
-    list.appendChild(card);
+  const sortBox = $("badgeSort"); sortBox.innerHTML = "";
+  BADGE_SORTS.forEach(o => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip" + (badgeSort === o[0] ? " on" : ""); b.textContent = o[1];
+    b.addEventListener("click", () => { badgeSort = o[0]; renderBadges(); });
+    sortBox.appendChild(b);
   });
+  if (badgeSort === "category"){
+    [...new Set(res.map(b => b.group))].forEach(g => {
+      const h = document.createElement("h2"); h.textContent = g; list.appendChild(h);
+      const card = document.createElement("section"); card.className = "card";
+      res.filter(b => b.group === g).forEach(b => card.appendChild(badgeRow(b)));
+      list.appendChild(card);
+    });
+    return;
+  }
+  let rows = res.slice(), note = "";
+  if (badgeSort === "recent"){
+    rows = rows.filter(b => b.level && b.dates[b.level - 1]);
+    rows.sort((a, b) => (a.dates[a.level - 1] < b.dates[b.level - 1] ? 1 : -1));
+    note = "Most recently earned first.";
+  } else if (badgeSort === "level"){
+    rows = rows.filter(b => b.level);
+    rows.sort((a, b) => b.level - a.level || b.n - a.n);
+    note = "Highest level first.";
+  } else if (badgeSort === "close"){
+    rows = rows.filter(b => b.next);
+    rows.sort((a, b) => badgeProgress(b) - badgeProgress(a));
+    note = "Closest to the next level first.";
+  } else {
+    rows = rows.filter(b => !b.level);
+    rows.sort((a, b) => (b.n / b.tiers[0]) - (a.n / a.tiers[0]));
+    note = "Badges you have not started, nearest first.";
+  }
+  const h = document.createElement("h2");
+  h.textContent = badgeSort === "locked" ? "Not started" : BADGE_SORTS.find(x => x[0] === badgeSort)[1];
+  list.appendChild(h);
+  if (note) list.appendChild(div("meta", note));
+  const card = document.createElement("section"); card.className = "card";
+  if (!rows.length) card.appendChild(div("empty", "Nothing here yet."));
+  rows.forEach(b => {
+    const row = badgeRow(b);
+    if (badgeSort !== "category"){
+      const tag = div("meta"); tag.textContent = b.group; tag.style.marginTop = "2px";
+      row.lastChild.appendChild(tag);
+    }
+    card.appendChild(row);
+  });
+  list.appendChild(card);
 }
 
 /* ---------- views ---------- */
@@ -1040,11 +1307,11 @@ async function shrink(blob, maxEdge, quality){
     return out;
   } finally { URL.revokeObjectURL(url); }
 }
+function clearPhotoInputs(){ ["photo", "photoCam"].forEach(id => { const e = $(id); if (e) e.value = ""; }); }
 function clearPhoto(){
-  photoBlob = null; $("photo").value = ""; $("photoPrev").classList.add("hidden");
+  photoBlob = null; clearPhotoInputs(); $("photoPrev").classList.add("hidden");
 }
-$("photo").addEventListener("change", async () => {
-  const f = $("photo").files && $("photo").files[0];
+async function usePhotoFile(f){
   if (!f){ clearPhoto(); return; }
   setMsg($("saveMsg"), "Preparing photo...");
   try {
@@ -1053,7 +1320,12 @@ $("photo").addEventListener("change", async () => {
     $("photoImg").src = u; $("photoPrev").classList.remove("hidden"); ciSetPhoto(u);
     setMsg($("saveMsg"), "");
   } catch (e){ clearPhoto(); setMsg($("saveMsg"), "Couldn't use that photo: " + e.message, "err"); }
-});
+}
+["photo", "photoCam"].forEach(id => $(id).addEventListener("change", () => {
+  const f = $(id).files && $(id).files[0];
+  usePhotoFile(f);
+  ["photo", "photoCam"].forEach(o => { if (o !== id) $(o).value = ""; });
+}));
 $("photoClear").addEventListener("click", clearPhoto);
 function openPhoto(src){
   const m = document.createElement("div"); m.className = "modal"; m.style.alignItems = "center"; m.style.cursor = "zoom-out";
@@ -1147,6 +1419,7 @@ function renderHome(){
     card.addEventListener("click", () => goBeer(ci.beer_id, "home"));
     box.appendChild(card);
   });
+  renderHomeBadges();
   const paths = recent.map(c => c.photo_url).filter(Boolean);
   if (!paths.length) return;
   db.storage.from("photos").createSignedUrls(paths, 3600).then(su => {
@@ -1167,6 +1440,25 @@ function sizeHome(){
 }
 window.addEventListener("resize", sizeHome);
 window.addEventListener("orientationchange", () => setTimeout(sizeHome, 120));
+function renderHomeBadges(){
+  const box = $("hBadges"); if (!box) return;
+  box.innerHTML = "";
+  let list = [];
+  try { list = recentBadges(3); } catch (e) { return; }
+  if (!list.length){ box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  list.forEach(b => {
+    const item = div("hbi"), medal = div("hbm"), t = div("hbt");
+    medal.style.setProperty("--c", TIER_COLORS[Math.min(b.level - 1, TIER_COLORS.length - 1)]);
+    medal.innerHTML = svgIcon(b.icon);
+    const n = document.createElement("b"); n.textContent = b.plain;
+    const l = document.createElement("span"); l.textContent = "Level " + b.level;
+    t.appendChild(n); t.appendChild(l);
+    item.appendChild(medal); item.appendChild(t);
+    item.addEventListener("click", () => { currentBeerId = null; pushState({ view: "badges" }); setView("badges"); window.scrollTo(0, 0); });
+    box.appendChild(item);
+  });
+}
 function showHome(){ currentBeerId = null; setView("home"); window.scrollTo(0, 0); sizeHome(); load(); }
 $("hCheckin").addEventListener("click", () => goSearch());
 $("hAll").addEventListener("click", () => { goApp(); setTimeout(() => $("recent").scrollIntoView({ behavior: "smooth", block: "start" }), 80); });
@@ -1328,7 +1620,10 @@ function runSearch(){
     tx.appendChild(div("n", "Look up " + digits));
     tx.appendChild(div("m", "Search Open Food Facts by barcode"));
     b.appendChild(tx);
-    b.addEventListener("click", () => { goCheckin(null); lookupBarcode(digits); });
+    b.addEventListener("click", async () => {
+      goCheckin(null); await lookupBarcode(digits);
+      if (!$("bname").value.trim()) $("bname").focus();
+    });
     g.appendChild(b); res.appendChild(g);
   }
   if (!mine.length && !brews.length && digits.length < 8) res.appendChild(div("note", "Nothing in your own beers matches that."));
@@ -1364,10 +1659,147 @@ async function offSearch(q, seq){
     tx.appendChild(div("n", pr.product_name));
     tx.appendChild(div("m", [(pr.brands || "").split(",")[0].trim(), pr.quantity].filter(Boolean).join(" · ")));
     b.appendChild(tx);
-    b.addEventListener("click", () => { goCheckin(null); lookupBarcode(pr.code); });
+    b.addEventListener("click", async () => {
+      goCheckin(null); await lookupBarcode(pr.code);
+      if (!$("bname").value.trim()) $("bname").focus();
+    });
     off.appendChild(b);
   });
 }
+/* ---------- the badge card you get after a check-in ---------- */
+let bmList = [], bmAt = 0;
+function bmRender(){
+  const b = bmList[bmAt]; if (!b) return;
+  const col = TIER_COLORS[Math.min(b.level - 1, TIER_COLORS.length - 1)];
+  const medal = $("bmMedal");
+  medal.style.setProperty("--c", col);
+  medal.innerHTML = svgIcon(b.icon);
+  $("bmKicker").textContent = b.scope === "since" ? "Since BeerLog" : "Badge earned";
+  $("bmName").textContent = b.plain;
+  $("bmLevel").textContent = "Level " + b.level + " of " + b.levels + " \u00b7 " + b.need + " " + b.unit;
+  $("bmCount").textContent = bmList.length > 1 ? bmAt + 1 + " of " + bmList.length : "";
+  $("bmPrev").disabled = bmAt === 0;
+  $("bmNext").disabled = bmAt === bmList.length - 1;
+  const dots = $("bmDots"); dots.innerHTML = "";
+  if (bmList.length > 1) bmList.forEach((x, i) => {
+    const d = document.createElement("i"); if (i === bmAt) d.className = "on"; dots.appendChild(d);
+  });
+  $("bmPrev").classList.toggle("hidden", bmList.length < 2);
+  $("bmNext").classList.toggle("hidden", bmList.length < 2);
+}
+function bmGo(d){
+  const n = bmAt + d;
+  if (n < 0 || n >= bmList.length) return;
+  bmAt = n; buzz(8); bmRender();
+}
+function showBadgeModal(list){
+  bmList = list; bmAt = 0;
+  $("bmodal").classList.remove("hidden");
+  bmRender(); buzz([14, 60, 20]);
+  pushState({ view: "overlay" });
+}
+function closeBadgeModal(){ $("bmodal").classList.add("hidden"); bmList = []; }
+$("bmPrev").addEventListener("click", e => { e.stopPropagation(); bmGo(-1); });
+$("bmNext").addEventListener("click", e => { e.stopPropagation(); bmGo(1); });
+$("bmodal").addEventListener("click", e => { if (e.target === $("bmodal")) back(); });
+(function(){
+  let x0 = null, y0 = null;
+  const card = document.querySelector(".bmcard");
+  card.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  card.addEventListener("touchend", e => {
+    if (x0 == null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) bmGo(dx < 0 ? 1 : -1);
+    x0 = null;
+  }, { passive: true });
+})();
+
+/* ---------- searching your own check-ins ---------- */
+let logSort = "recent", logN = 40, logTimer = null;
+const MONTHS = ["january","february","march","april","may","june","july","august","september","october","november","december"];
+function ckText(ci, beer){
+  const d = new Date(ci.checked_in_at);
+  const bits = [beer.name, beer.brewery_name, beer.style, beer.style_family, beer.brewery_city,
+    beer.brewery_region, beer.brewery_country, beer.brewery_type, beer.barcode,
+    ci.serving_style, ci.venue_name, ci.venue_city, ci.notes];
+  (ci.flavour_tags || []).forEach(t => bits.push(t));
+  if (ci.rating != null) bits.push(parseFloat(ci.rating).toFixed(2), parseFloat(ci.rating) + " stars");
+  if (!isNaN(d.getTime())){
+    const m = d.getMonth(), y = d.getFullYear();
+    bits.push(String(y), MONTHS[m], MONTHS[m].slice(0, 3), MONTHS[m] + " " + y, MONTHS[m].slice(0, 3) + " " + y,
+      d.getDate() + " " + MONTHS[m], fmtDate(ci.checked_in_at),
+      y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"),
+      d.toLocaleDateString(undefined, { weekday: "long" }));
+  }
+  return bits.filter(Boolean).join(" \u0001 ").toLowerCase();
+}
+function searchCheckins(q){
+  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!terms.length) return [];
+  const byId = {}; beers.forEach(b => { byId[b.id] = b; });
+  const out = [];
+  allCk.forEach(ci => {
+    const beer = byId[ci.beer_id]; if (!beer) return;
+    if (ci._q === undefined || ci._qv !== ci.checked_in_at){ ci._q = ckText(ci, beer); ci._qv = ci.checked_in_at; }
+    if (terms.every(t => ci._q.indexOf(t) >= 0)) out.push({ ci: ci, beer: beer, ms: new Date(ci.checked_in_at).getTime() });
+  });
+  return out;
+}
+function renderLogSearch(){
+  const q = $("logSearch").value.trim();
+  const on = q.length > 0;
+  $("logResults").classList.toggle("hidden", !on);
+  $("logDefault").classList.toggle("hidden", on);
+  $("logHint").classList.toggle("hidden", on);
+  if (!on) return;
+  const hits = searchCheckins(q);
+  $("logResTitle").textContent = hits.length ? countText(hits.length) : "Nothing found";
+  const sortBox = $("logSort"); sortBox.innerHTML = "";
+  [["recent", "Most recent"], ["rating", "Highest rated"], ["name", "By name"]].forEach(o => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip" + (logSort === o[0] ? " on" : ""); b.textContent = o[1];
+    b.addEventListener("click", () => { logSort = o[0]; logN = 40; renderLogSearch(); });
+    sortBox.appendChild(b);
+  });
+  sortBox.classList.toggle("hidden", !hits.length);
+  hits.sort(logSort === "rating"
+    ? (a, b) => (b.ci.rating == null ? -1 : parseFloat(b.ci.rating)) - (a.ci.rating == null ? -1 : parseFloat(a.ci.rating)) || b.ms - a.ms
+    : logSort === "name"
+      ? (a, b) => a.beer.name.localeCompare(b.beer.name) || b.ms - a.ms
+      : (a, b) => b.ms - a.ms);
+  const box = $("logList"); box.innerHTML = "";
+  if (!hits.length){
+    box.appendChild(div("empty", "No check-in matches \u201c" + q + "\u201d. Search covers beers, breweries, styles, venues, flavours, notes and dates."));
+    return;
+  }
+  hits.slice(0, logN).forEach(h => {
+    const row = div("entry hit lrow"), top = div("top");
+    top.appendChild(div("name", h.beer.name));
+    if (h.ci.rating != null){
+      const r = div("st-r"); r.appendChild(starsEl(parseFloat(h.ci.rating)));
+      r.appendChild(div("when", parseFloat(h.ci.rating).toFixed(2)));
+      top.appendChild(r);
+    }
+    row.appendChild(top);
+    row.appendChild(div("sub", [h.beer.brewery_name, h.beer.style, fmtDate(h.ci.checked_in_at)].filter(Boolean).join(" \u00b7 ")));
+    const more = [h.ci.serving_style, h.ci.venue_name, (h.ci.flavour_tags || []).join(", ")].filter(Boolean).join(" \u00b7 ");
+    if (more) row.appendChild(div("sub", more));
+    if (h.ci.notes) row.appendChild(div("note", h.ci.notes));
+    row.addEventListener("click", () => goBeer(h.beer.id, "app"));
+    box.appendChild(row);
+  });
+  if (hits.length > logN){
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "quiet"; b.textContent = "Show more (" + Math.min(40, hits.length - logN) + " more)";
+    b.addEventListener("click", () => { logN += 40; renderLogSearch(); });
+    box.appendChild(b);
+  }
+}
+$("logSearch").addEventListener("input", () => {
+  clearTimeout(logTimer); logN = 40;
+  logTimer = setTimeout(renderLogSearch, 120);
+});
+
 /* ---------- the check-in page ---------- */
 function fmtWhenChip(v){
   const d = v ? new Date(v) : new Date();
@@ -1443,36 +1875,34 @@ function ciSetPhoto(url){
   if (url) img.src = url;
 }
 function resetCheckin(){
-  fillBF("b"); $("bmore").open = false; $("scanNote").textContent = "";
+  fillBF("b"); $("scanNote").textContent = "";
   ["vname", "vcity", "notes"].forEach(id => { $(id).value = ""; });
   clearPhoto(); ciSetPhoto(null); setServing(""); selFlav.clear();
   $("flavSearch").value = ""; $("flavSearch").classList.add("hidden"); $("flavBtn").textContent = "Search";
   $("venueBox").classList.add("hidden");
-  $("ciFields").classList.add("hidden"); $("ciEdit").textContent = "Edit details";
   renderFlav();
-  $("rating").value = 3; updateRating();
+  $("rating").value = 3; lastRating = 3; updateRating();
   $("when").value = nowLocal();
   setMsg($("saveMsg"), ""); $("saveBtn").disabled = false;
 }
 function openCheckin(beer, typed){
   resetCheckin();
   if (beer) fillBF("b", beer);
-  else {
-    if (typed && !/^\d{8,}$/.test(typed)) $("bname").value = typed;
-    $("ciFields").classList.remove("hidden"); $("ciEdit").textContent = "Hide details";
-  }
+  else if (typed && !/^\d{8,}$/.test(typed)){ $("bname").value = typed; ciRefresh(); }
   ciRefresh();
   setView("ci");
   const sc = document.querySelector("#ci .ciscroll"); if (sc) sc.scrollTop = 0;
 }
-function goCheckin(beer, typed){ pushState({ view: "ci" }); openCheckin(beer, typed); }
+function clearSearchField(){
+  const i = $("sInput"); if (!i) return;
+  i.value = ""; i.blur();
+  $("sDrop").classList.add("hidden"); $("sBody").classList.remove("hidden");
+  $("sAdd").textContent = "Add a new beer";
+}
+function goCheckin(beer, typed){ pushState({ view: "ci" }); openCheckin(beer, typed); clearSearchField(); }
 $("ciBack").addEventListener("click", () => back());
-$("ciEdit").addEventListener("click", () => {
-  const f = $("ciFields"), hid = f.classList.contains("hidden");
-  f.classList.toggle("hidden", !hid);
-  $("ciEdit").textContent = hid ? "Hide details" : "Edit details";
-});
 $("ciFields").addEventListener("input", () => ciRefresh());
+$("bbrewery").addEventListener("input", () => breweryPills("b"));
 $("when").addEventListener("change", () => { $("ciWhen").textContent = fmtWhenChip($("when").value); });
 $("flavBtn").addEventListener("click", () => {
   const i = $("flavSearch"), hid = i.classList.contains("hidden");
@@ -1513,9 +1943,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && menuOpen()
 
 /* ---------- the Android back button steps back through the app ---------- */
 function pushState(st){ try { history.pushState(st, ""); } catch (e) {} }
-function overlayOpen(){ return menuOpen() || !$("scanner").classList.contains("hidden") || !!document.querySelector(".modal:not(#scanner)"); }
+function overlayOpen(){ return menuOpen() || !$("scanner").classList.contains("hidden") ||
+  !$("bmodal").classList.contains("hidden") || !!document.querySelector(".modal:not(#scanner)"); }
 function closeOverlays(){
-  closeMenu();
+  closeMenu(); closeBadgeModal();
   if (!$("scanner").classList.contains("hidden")) closeScanner();
   document.querySelectorAll(".modal:not(#scanner)").forEach(m => m.remove());
 }
@@ -1581,6 +2012,7 @@ async function load(){
   });
   renderFlav();
   renderBeerList();
+  if ($("logSearch").value.trim()) renderLogSearch();
   if (!$("home").classList.contains("hidden")) renderHome();
 
   const c = await db.from("checkins")
@@ -1790,13 +2222,14 @@ $("saveBtn").addEventListener("click", async () => {
     if (ck.error){ if (photoPath) await db.storage.from("photos").remove([photoPath]); throw ck.error; }
 
     await load();
-    const gained = newBadgeNames(before);
-    setMsg($("saveMsg"), "Check-in saved." + (gained.length ? " New badge: " + gained.join(", ") + "." : ""), "ok");
+    const gained = newBadgeDetails(before);
+    setMsg($("saveMsg"), "Check-in saved." + (gained.length ? " " + countBadges(gained.length) + " earned." : ""), "ok");
     setTimeout(() => {
       resetCheckin();
       try { history.replaceState({ view: "home" }, ""); } catch (e) {}
       showHome();
-    }, 1200);
+      if (gained.length) showBadgeModal(gained);
+    }, gained.length ? 650 : 1200);
   } catch (e){
     setMsg($("saveMsg"), "Could not save: " + e.message, "err");
   }
@@ -1844,10 +2277,15 @@ async function closeScanner(){
 async function onCode(code){
   if (handling) return;
   handling = true;
-  if (navigator.vibrate) navigator.vibrate(80);
+  buzz(80);
   back();
   await closeScanner();
+  if (currentView !== "ci") goCheckin(null);
   await lookupBarcode(code);
+  if (!$("bname").value.trim()){
+    $("bname").focus();
+    try { $("bname").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+  }
   handling = false;
 }
 
