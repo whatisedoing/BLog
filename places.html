@@ -331,19 +331,36 @@ async function geocode(v, hard){
 }
 
 $("stopBtn").addEventListener("click", () => { stop = true; $("stopBtn").textContent = "Stopping…"; });
-$("retryBtn").addEventListener("click", async () => {
-  window._retryHard = true;
-  await collect();
-  const again = todo.filter(v => !v.status).length;
-  $("sum").innerHTML = "Retrying <b>" + again + "</b> places with looser searches. Anything still missing will be " +
-    "placed at the centre of its city so it at least appears on the map.";
-  $("goBtn").click();
-});
-$("goBtn").addEventListener("click", async () => {
-  stop = false;
-  $("goBtn").disabled = true; $("stopBtn").classList.remove("hidden");
-  const hard = !!window._retryHard;
-  const pending = todo.filter(v => hard ? (v.status === "not found" || v.status === "lookup failed") : !v.status);
+let running = false;
+
+async function savePlace(v, g){
+  const row = { name: v.name, city: g.city, region: g.region, country: g.country,
+    kind: v.kind, lat: g.lat, lng: g.lng, osm_id: g.osm_id, approx: !!g.approx };
+  const existing = (window._saved || []).find(s => (s.name || "").toLowerCase() === v.name.toLowerCase());
+  const r = existing
+    ? await db.from("venues").update(row).eq("id", existing.id).select().single()
+    : await db.from("venues").insert(row).select().single();
+  if (r.error) return false;
+  window._saved = window._saved || [];
+  if (existing) window._saved = window._saved.map(s => s.id === existing.id ? r.data : s);
+  else window._saved.push(r.data);
+  drawFix();
+  return true;
+}
+
+async function run(hard){
+  if (running) return;
+  const pending = todo.slice();
+  if (!pending.length){
+    $("sum").innerHTML = "<span class='ok'>Nothing left to look up.</span> " +
+      "Anything that only landed on a city centre is in the pin list below.";
+    return;
+  }
+  running = true; stop = false;
+  $("goBtn").disabled = true; $("retryBtn").disabled = true;
+  $("stopBtn").classList.remove("hidden");
+  $("sum").innerHTML = (hard ? "Retrying <b>" : "Looking up <b>") + pending.length + "</b> places" +
+    (hard ? " with looser searches. Anything still missing will be placed at the centre of its city." : ".");
   pending.forEach(v => { v.status = null; });
   for (let i = 0; i < pending.length; i++){
     if (stop) break;
@@ -352,11 +369,8 @@ $("goBtn").addEventListener("click", async () => {
       const g = await geocode(v, hard);
       if (!g){ v.status = "not found"; }
       else {
-        const row = { name: v.name, city: g.city, region: g.region, country: g.country,
-          kind: v.kind, lat: g.lat, lng: g.lng, osm_id: g.osm_id, approx: !!g.approx };
-        const r = await db.from("venues").insert(row).select().single();
-        if (!r.error && r.data){ (window._saved = window._saved || []).push(r.data); drawFix(); }
-        v.status = r.error ? "save failed" : (g.approx ? "mapped to city" : "mapped");
+        const ok = await savePlace(v, g);
+        v.status = !ok ? "save failed" : (g.approx ? "mapped to city" : "mapped");
       }
     } catch (e){ v.status = "lookup failed"; }
     $("bar").style.width = Math.round((i + 1) / pending.length * 100) + "%";
@@ -364,11 +378,26 @@ $("goBtn").addEventListener("click", async () => {
     await new Promise(res => setTimeout(res, 1150));
   }
   $("stopBtn").classList.add("hidden"); $("stopBtn").textContent = "Stop";
-  $("goBtn").disabled = false;
+  $("goBtn").disabled = false; $("retryBtn").disabled = false;
+  running = false;
   drawFix();
-  const done = todo.filter(v => v.status === "mapped" || v.status === "mapped to city").length;
-  $("sum").innerHTML = "<span class='ok'>" + done + " places mapped.</span> Anything that failed can be run again.";
+  const done = pending.filter(v => v.status === "mapped").length;
+  const city = pending.filter(v => v.status === "mapped to city").length;
+  const miss = pending.filter(v => v.status === "not found" || v.status === "lookup failed").length;
+  $("sum").innerHTML = "<span class='ok'>" + done + " placed exactly</span>" +
+    (city ? " · " + city + " on a city centre" : "") +
+    (miss ? " · <span class='err'>" + miss + " still missing</span>" : "") +
+    ". Use the pin list below for anything that isn't exact.";
+}
+
+$("retryBtn").addEventListener("click", async () => {
+  if (running) return;
+  $("retryBtn").disabled = true;
+  await collect();
+  $("retryBtn").disabled = false;
+  run(true);
 });
+$("goBtn").addEventListener("click", () => run(false));
 </script>
 </body>
 </html>
