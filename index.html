@@ -349,6 +349,15 @@ body.onsearch{overflow:hidden}
 #ci #notes:focus{outline:none;box-shadow:none}
 #ci #flavSearch{margin-top:10px}
 #ci #venueBox{margin-top:10px}
+#ci .vrow{display:flex;gap:8px;align-items:stretch}
+#ci .vrow .f{flex:1;min-width:0;padding-top:10px;padding-bottom:11px}
+#ci .nearic{flex:none;width:48px;margin:0;padding:0;border-radius:11px;display:grid;place-items:center;
+  border:1px solid rgba(209,160,73,.5);background:rgba(23,17,13,.7);color:var(--brass)}
+#ci .nearic:hover{background:rgba(44,32,22,.9)}
+#ci .nearic svg{width:21px;height:21px;fill:currentColor}
+#ci #vres{margin-top:10px}
+#ci #venueBox #vcity{margin-top:8px}
+#ci #vres .pick small{display:block;color:var(--muted);font-size:.72rem;margin-top:2px}
 #ci #venueBox input{margin-top:0}
 #ci #venueBox input+input{margin-top:8px}
 #ci .cidock{flex:none;padding:10px 16px calc(env(safe-area-inset-bottom) + 14px);
@@ -589,7 +598,16 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
 
           <div class="gr"><div class="gh"><span class="t">Where</span></div>
             <div id="ciVenues" class="chips"></div>
-            <div id="venueBox" class="hidden"><input id="vname" autocomplete="off" placeholder="Bar, restaurant, or home"><input id="vcity" autocomplete="off" placeholder="City"></div></div>
+            <div id="venueBox" class="hidden">
+              <div class="vrow">
+                <div class="f"><input id="vname" autocomplete="off" placeholder="Bar, brewery, or home"></div>
+                <button id="vNear" type="button" class="nearic" aria-label="Find places near me">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7m0 9.5A2.5 2.5 0 1 1 14.5 9 2.5 2.5 0 0 1 12 11.5"/></svg>
+                </button>
+              </div>
+              <input id="vcity" autocomplete="off" placeholder="City">
+              <div id="vres" class="res"></div>
+            </div></div>
 
           <div class="gr"><div class="gh"><span class="t">Served as</span></div><div id="serving" class="seg"></div></div>
 
@@ -631,7 +649,7 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
   <section id="home" class="hidden">
     <div class="sign">
       <div class="frame"><div class="panel"><svg viewBox="0 0 44 62" fill="none" stroke="#f1e2c4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20h22l-2.6 36.5A4.6 4.6 0 0 1 25.8 61h-7.6a4.6 4.6 0 0 1-4.6-4.5z"/><path d="M11 20c-1.8-1.6-1.6-4.6.6-5.8-.7-3.4 2.6-6.2 5.8-5 1.4-3.4 6.2-3.6 7.8-.3 3-1.6 6.6.8 6.4 4.2 2.4.9 3 4.2 1.4 6.9"/><path d="M18 28v24M26 28v24" stroke-width="2.2" opacity=".55"/></svg><div class="wm">Beer<em>Log</em></div></div></div>
-      <div class="cap">Winnipeg &middot; est. 2026 &middot; <span id="verTag">v1.7</span></div>
+      <div class="cap">Winnipeg &middot; est. 2026 &middot; <span id="verTag">v1.8</span></div>
     </div>
     <div class="ledger">
       <div class="lg"><b id="hCk">&ndash;</b><span>Check-ins</span></div>
@@ -779,7 +797,7 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
 <script>
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
-let beers = [], stats = {}, venues = {}, signedIn = false, currentBeerId = null, detailFrom = "app";
+let beers = [], stats = {}, venues = {}, venueRows = [], signedIn = false, currentBeerId = null, detailFrom = "app";
 const meta = { b: {}, e: {} }, seq = { b: 0, e: 0 }, timers = {};
 
 const STYLES = ["IPA","West Coast IPA","Hazy IPA","Double IPA","Session IPA","Pale Ale","American Pale Ale","Amber Ale","Red Ale","Brown Ale","Blonde Ale","Golden Ale","Cream Ale","Kolsch","Pilsner","Czech Pilsner","Lager","Helles","Dunkel","Marzen","Bock","Stout","Imperial Stout","Milk Stout","Porter","Wheat Beer","Hefeweizen","Witbier","Saison","Belgian Tripel","Belgian Dubbel","Belgian Strong Ale","Sour","Gose","Berliner Weisse","Fruited Sour","Barleywine","Scotch Ale","Cider"];
@@ -2148,6 +2166,140 @@ function venuePills(){
   });
   box.appendChild(more);
 }
+async function loadVenues(){
+  try {
+    const r = await db.from("venues").select("*").order("name");
+    if (r.error) return;
+    venueRows = r.data || [];
+    venueRows.forEach(v => rememberVenueGeo(v.name, v.lat, v.lng, v.city, v.region, v.country, v.kind, v.osm_id));
+  } catch (e) { /* the venues table is optional */ }
+}
+async function saveVenue(name, city){
+  name = (name || "").trim();
+  if (!name) return;
+  const g = venueGeo[name.toLowerCase()] || {};
+  const known = venueRows.find(v => v.name.toLowerCase() === name.toLowerCase());
+  const row = { name: name, city: city || g.city || null, region: g.region || null,
+    country: g.country || null, kind: g.kind || null,
+    lat: g.lat != null ? g.lat : null, lng: g.lng != null ? g.lng : null, osm_id: g.osm || null };
+  try {
+    if (known){
+      if (known.lat != null || row.lat == null) return;
+      const r = await db.from("venues").update(row).eq("id", known.id);
+      if (!r.error) Object.assign(known, row);
+    } else {
+      const r = await db.from("venues").insert(row).select().single();
+      if (!r.error && r.data) venueRows.push(r.data);
+    }
+  } catch (e) { /* no venues table yet: nothing to do */ }
+}
+
+/* where you are drinking: your own places, the brewery index, OpenStreetMap, or nearby */
+let venueGeo = {}, vTimer = null, vSeq = 0, nearCache = null;
+function rememberVenueGeo(name, lat, lng, city, region, country, kind, osm){
+  if (!name) return;
+  venueGeo[name.trim().toLowerCase()] = { name: name.trim(), lat: lat, lng: lng,
+    city: city || "", region: region || "", country: country || "", kind: kind || "venue", osm: osm || null };
+}
+function chooseVenue(v){
+  $("vname").value = v.name;
+  if (v.city) $("vcity").value = v.city;
+  rememberVenueGeo(v.name, v.lat, v.lng, v.city, v.region, v.country, v.kind, v.osm);
+  $("vres").innerHTML = "";
+  venuePills();
+}
+function vPick(box, label, sub, fn){
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "pick"; b.textContent = label;
+  if (sub){ const s2 = document.createElement("small"); s2.textContent = sub; b.appendChild(s2); }
+  b.addEventListener("click", fn); box.appendChild(b);
+}
+async function searchVenue(){
+  const q = $("vname").value.trim(), box = $("vres"), my = ++vSeq;
+  box.innerHTML = "";
+  if (q.length < 2) return;
+  const ql = q.toLowerCase(), seen = new Set();
+  Object.keys(venues).forEach(v => {
+    if (seen.size >= 3 || !v.toLowerCase().includes(ql) || seen.has(v.toLowerCase())) return;
+    seen.add(v.toLowerCase());
+    const g = venueGeo[v.toLowerCase()];
+    vPick(box, v, g && g.lat ? "Your place \u00b7 mapped" : "Your place", () => chooseVenue({ name: v, city: venues[v] || "" }));
+  });
+  await loadBreweryIndex();
+  if (my !== vSeq) return;
+  indexMatches(q, 3).forEach(x => {
+    if (seen.has(x.n.toLowerCase())) return;
+    seen.add(x.n.toLowerCase());
+    vPick(box, x.n, [x.c, x.p].filter(Boolean).join(", ") + " \u00b7 brewery", () =>
+      chooseVenue({ name: x.n, city: x.c, region: x.p, country: "Canada", lat: x.la, lng: x.lo, kind: "brewery" }));
+  });
+  if (q.length < 4) return;
+  const note = div("meta", "Searching OpenStreetMap\u2026"); box.appendChild(note);
+  try {
+    const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=ca&addressdetails=1&q=" +
+      encodeURIComponent(q);
+    const r = await fetch(url, { headers: { "Accept": "application/json" } });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const list = await r.json();
+    if (my !== vSeq) return;
+    note.remove();
+    const useful = list.filter(x => x.name);
+    if (!useful.length){ box.appendChild(div("meta", "Nothing found. Type the name and it will be saved as you wrote it.")); return; }
+    useful.forEach(x => {
+      const a = x.address || {};
+      const city = a.city || a.town || a.village || a.hamlet || "";
+      vPick(box, x.name, [city, a.state].filter(Boolean).join(", ") + " \u00b7 " + (x.type || "place").replace(/_/g, " "), () =>
+        chooseVenue({ name: x.name, city: city, region: a.state || "", country: a.country || "Canada",
+          lat: parseFloat(x.lat), lng: parseFloat(x.lon), kind: "venue", osm: x.osm_type + "/" + x.osm_id }));
+    });
+  } catch (e){
+    if (my !== vSeq) return;
+    note.textContent = "Place lookup isn't available right now. Type the name instead.";
+  }
+}
+async function nearbyVenues(){
+  const box = $("vres"); box.innerHTML = "";
+  if (!navigator.geolocation){ box.appendChild(div("meta", "This device won't share its location.")); return; }
+  const note = div("meta", "Finding your location\u2026"); box.appendChild(note);
+  let pos;
+  try {
+    pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej,
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 120000 }));
+  } catch (e){ note.textContent = "Couldn't get your location. Check that location is on for this site."; return; }
+  const la = pos.coords.latitude, lo = pos.coords.longitude;
+  note.textContent = "Looking for places nearby\u2026";
+  const box2 = (r) => [la - r, lo - r * 1.6, la + r, lo + r * 1.6].join(",");
+  const q = `[out:json][timeout:25];(
+    node["craft"~"brewery|beer"](${box2(0.02)});
+    node["amenity"~"pub|bar|biergarten|restaurant"](${box2(0.012)});
+    way["craft"~"brewery|beer"](${box2(0.02)});
+  );out center tags 40;`;
+  try {
+    const r = await fetch("https://overpass-api.de/api/interpreter", {
+      method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: "data=" + encodeURIComponent(q)
+    });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    note.remove();
+    const rows = (d.elements || []).filter(e => e.tags && e.tags.name).map(e => {
+      const lat = e.lat != null ? e.lat : (e.center && e.center.lat);
+      const lon = e.lon != null ? e.lon : (e.center && e.center.lon);
+      const dist = Math.round(Math.hypot((lat - la) * 111000, (lon - lo) * 111000 * Math.cos(la * Math.PI / 180)));
+      return { name: e.tags.name, city: e.tags["addr:city"] || "", kind: e.tags.craft ? "brewery" : "venue",
+        lat: lat, lng: lon, dist: dist, what: e.tags.craft ? "brewery" : (e.tags.amenity || "place") };
+    }).sort((a, b) => a.dist - b.dist).slice(0, 8);
+    if (!rows.length){ box.appendChild(div("meta", "Nothing mapped within a few blocks.")); return; }
+    box.appendChild(div("meta", "Nearest first."));
+    rows.forEach(x => vPick(box, x.name, x.dist + " m \u00b7 " + x.what, () => chooseVenue(x)));
+    nearCache = rows;
+  } catch (e){
+    note.textContent = "Couldn't reach OpenStreetMap just now.";
+  }
+}
+$("vname").addEventListener("input", () => { clearTimeout(vTimer); vTimer = setTimeout(searchVenue, 400); });
+$("vNear").addEventListener("click", nearbyVenues);
+
 function ciSetPhoto(url){
   const img = $("ciPhoto");
   img.classList.toggle("hidden", !url);
@@ -2159,7 +2311,7 @@ function resetCheckin(){
   ["vname", "vcity", "notes"].forEach(id => { $(id).value = ""; });
   clearPhoto(); ciSetPhoto(null); setServing(""); selFlav.clear();
   $("flavSearch").value = ""; $("flavSearch").classList.add("hidden"); $("flavBtn").textContent = "Search";
-  $("venueBox").classList.add("hidden");
+  $("venueBox").classList.add("hidden"); $("vres").innerHTML = "";
   $("brewBox").classList.add("hidden"); $("brewMore").textContent = "Details";
   flight = []; flightPick = false; renderFlight();
   renderFlav();
@@ -2364,6 +2516,7 @@ async function load(){
     (r.flavour_tags || []).forEach(t => { const f = beerFlav[r.beer_id] || (beerFlav[r.beer_id] = {}); f[t] = (f[t] || 0) + 1; });
   });
   renderFlav();
+  await loadVenues();
   renderBeerList();
   if ($("logSearch").value.trim()) renderLogSearch();
   if (!$("home").classList.contains("hidden")) renderHome();
@@ -2573,6 +2726,7 @@ $("saveBtn").addEventListener("click", async () => {
       checked_in_at: when
     });
     if (ck.error){ if (photoPath) await db.storage.from("photos").remove([photoPath]); throw ck.error; }
+    await saveVenue($("vname").value, $("vcity").value);
 
     if (flightOn() && flight.length){
       const venue = $("vname").value.trim() || null, city = $("vcity").value.trim() || null;

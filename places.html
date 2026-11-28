@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BeerLog — put your places on the map</title>
+<style>
+:root{--oak:#17110d;--leather:#241a13;--leather2:#2e2219;--brass:#d1a049;--parchment:#efe3cb;--muted:#9b8768;--line:#3a2b1e}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--oak);color:var(--parchment);
+  font-family:Georgia,"Palatino Linotype",Palatino,serif;line-height:1.5}
+.wrap{max-width:720px;margin:0 auto;padding:22px 16px 70px}
+h1{font-size:1.5rem;margin:0 0 4px}
+h2{font-size:1rem;margin:24px 0 8px;color:var(--brass)}
+p,li{font-size:.95rem}
+.meta{color:var(--muted);font-size:.85rem;font-family:system-ui,sans-serif}
+.card{background:var(--leather);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+input{width:100%;margin-top:8px;padding:12px;border-radius:10px;border:1px solid var(--line);
+  background:#1b1410;color:var(--parchment);font-family:inherit;font-size:1rem}
+button{width:100%;margin-top:12px;padding:15px;border:none;border-radius:12px;font-family:inherit;font-size:1rem;
+  background:linear-gradient(180deg,#e9bf6d,#c9933c);color:#1b1209;font-weight:bold;letter-spacing:1px}
+button:disabled{opacity:.5}
+button.quiet{background:none;border:1px solid var(--line);color:var(--parchment);font-weight:normal;letter-spacing:0}
+button.sm{width:auto;margin:0 0 0 8px;padding:7px 12px;font-size:.82rem;font-weight:normal;letter-spacing:0}
+.bar{height:8px;border-radius:4px;background:#3a2b1e;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--brass);width:0}
+.row{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid var(--leather2)}
+.row:last-child{border-bottom:none}
+.row .t{flex:1;min-width:0}
+.row .n{font-size:.98rem}
+.row .s{font-size:.8rem;color:var(--muted);font-family:system-ui,sans-serif;margin-top:2px}
+.ok{color:#8fc0a4}.err{color:#d98b8b}
+.pill{display:inline-block;font-size:.72rem;font-family:system-ui,sans-serif;border:1px solid var(--line);
+  border-radius:999px;padding:3px 9px;color:var(--muted);margin-right:6px}
+code{background:#1b1410;padding:2px 6px;border-radius:5px;font-size:.85rem}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Put your places on the map</h1>
+  <p class="meta">A one-time job. It looks up every venue and brewery you have checked into and saves their
+     coordinates, so the map tab has something to draw. OpenStreetMap allows one lookup a second, so this is
+     deliberately slow — leave it running.</p>
+
+  <div class="card" id="signin">
+    <h2 style="margin-top:0">Sign in</h2>
+    <input id="email" type="email" placeholder="Email" autocomplete="username">
+    <input id="pass" type="password" placeholder="Password" autocomplete="current-password">
+    <button id="inBtn" type="button">Sign in</button>
+    <div class="meta" id="inMsg" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card hidden" id="work">
+    <h2 style="margin-top:0">What needs mapping</h2>
+    <div class="meta" id="sum">Reading your check-ins…</div>
+    <div class="bar"><i id="bar"></i></div>
+    <button id="goBtn" type="button" disabled>Look them all up</button>
+    <button id="stopBtn" type="button" class="quiet hidden">Stop</button>
+  </div>
+
+  <div class="card hidden" id="listCard">
+    <h2 style="margin-top:0">Places</h2>
+    <div class="meta">Anything it gets wrong can be fixed later in the app. Skipped places simply stay off the map.</div>
+    <div id="list"></div>
+  </div>
+
+  <p class="meta" style="margin-top:22px">Geocoding by OpenStreetMap Nominatim, © OpenStreetMap contributors, ODbL.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let todo = [], stop = false;
+
+$("inBtn").addEventListener("click", async () => {
+  $("inMsg").textContent = "Signing in…";
+  const r = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pass").value });
+  if (r.error){ $("inMsg").textContent = r.error.message; return; }
+  $("signin").classList.add("hidden");
+  $("work").classList.remove("hidden");
+  await collect();
+});
+
+async function pageAll(table, cols){
+  const out = [];
+  for (let from = 0; ; from += 1000){
+    const r = await db.from(table).select(cols).range(from, from + 999);
+    if (r.error) throw new Error(r.error.message);
+    out.push(...r.data);
+    if (r.data.length < 1000) break;
+  }
+  return out;
+}
+
+async function collect(){
+  try {
+    const cks = await pageAll("checkins", "venue_name, venue_city, beer_id, checked_in_at");
+    const beers = await pageAll("beers", "id, brewery_name, brewery_city, brewery_region, brewery_country");
+    let saved = [];
+    try {
+      const v = await db.from("venues").select("*");
+      if (v.error) throw new Error(v.error.message);
+      saved = v.data || [];
+    } catch (e){
+      $("sum").innerHTML = "<span class='err'>No <code>venues</code> table yet — run the SQL from the message first, then reload.</span>";
+      return;
+    }
+    const have = new Set(saved.filter(v => v.lat != null).map(v => v.name.toLowerCase()));
+    const byId = {}; beers.forEach(b => byId[b.id] = b);
+    const seen = new Map();
+    cks.forEach(c => {
+      const n = (c.venue_name || "").trim();
+      if (!n) return;
+      const k = n.toLowerCase();
+      const cur = seen.get(k) || { name: n, city: c.venue_city || "", n: 0, kind: "venue" };
+      cur.n++; if (!cur.city && c.venue_city) cur.city = c.venue_city;
+      seen.set(k, cur);
+    });
+    const brews = new Map();
+    cks.forEach(c => {
+      const b = byId[c.beer_id];
+      if (!b || !b.brewery_name) return;
+      const k = b.brewery_name.toLowerCase();
+      const cur = brews.get(k) || { name: b.brewery_name, city: b.brewery_city || "",
+        region: b.brewery_region || "", country: b.brewery_country || "", n: 0, kind: "brewery" };
+      cur.n++;
+      brews.set(k, cur);
+    });
+    brews.forEach((v, k) => { if (!seen.has(k)) seen.set(k, v); });
+    todo = [...seen.values()].filter(v => !have.has(v.name.toLowerCase())).sort((a, b) => b.n - a.n);
+    $("sum").innerHTML = "<b>" + todo.length + "</b> places to look up · " + have.size + " already mapped. " +
+      "Roughly " + Math.ceil(todo.length * 1.2 / 60) + " minutes.";
+    $("goBtn").disabled = todo.length === 0;
+    $("listCard").classList.remove("hidden");
+    draw();
+  } catch (e){
+    $("sum").innerHTML = "<span class='err'>" + e.message + "</span>";
+  }
+}
+
+function draw(){
+  const box = $("list"); box.innerHTML = "";
+  todo.slice(0, 200).forEach(v => {
+    const row = document.createElement("div"); row.className = "row";
+    const t = document.createElement("div"); t.className = "t";
+    const n = document.createElement("div"); n.className = "n"; n.textContent = v.name;
+    const s = document.createElement("div"); s.className = "s";
+    s.innerHTML = "<span class='pill'>" + v.kind + "</span><span class='pill'>" + v.n + " check-ins</span>" +
+      (v.status ? "<span class='" + (v.status === "skipped" || v.status === "not found" ? "err" : "ok") + "'>" + v.status + "</span>" : (v.city || ""));
+    t.appendChild(n); t.appendChild(s); row.appendChild(t);
+    if (!v.status){
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "quiet sm"; b.textContent = "Skip";
+      b.addEventListener("click", () => { v.status = "skipped"; draw(); });
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+  });
+  if (todo.length > 200) box.appendChild(Object.assign(document.createElement("div"),
+    { className: "meta", textContent: "…and " + (todo.length - 200) + " more" }));
+}
+
+async function geocode(v){
+  const bits = [v.name, v.city, v.region, v.country || "Canada"].filter(Boolean).join(", ");
+  const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&q=" +
+    encodeURIComponent(bits);
+  const r = await fetch(url, { headers: { "Accept": "application/json" } });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const list = await r.json();
+  if (!list.length) return null;
+  const x = list[0], a = x.address || {};
+  return { lat: parseFloat(x.lat), lng: parseFloat(x.lon),
+    city: a.city || a.town || a.village || v.city || "", region: a.state || v.region || "",
+    country: a.country || v.country || "Canada", osm_id: x.osm_type + "/" + x.osm_id };
+}
+
+$("stopBtn").addEventListener("click", () => { stop = true; $("stopBtn").textContent = "Stopping…"; });
+$("goBtn").addEventListener("click", async () => {
+  stop = false;
+  $("goBtn").disabled = true; $("stopBtn").classList.remove("hidden");
+  const pending = todo.filter(v => !v.status);
+  for (let i = 0; i < pending.length; i++){
+    if (stop) break;
+    const v = pending[i];
+    try {
+      const g = await geocode(v);
+      if (!g){ v.status = "not found"; }
+      else {
+        const row = { name: v.name, city: g.city, region: g.region, country: g.country,
+          kind: v.kind, lat: g.lat, lng: g.lng, osm_id: g.osm_id };
+        const r = await db.from("venues").insert(row);
+        v.status = r.error ? "save failed" : "mapped";
+      }
+    } catch (e){ v.status = "lookup failed"; }
+    $("bar").style.width = Math.round((i + 1) / pending.length * 100) + "%";
+    draw();
+    await new Promise(res => setTimeout(res, 1150));
+  }
+  $("stopBtn").classList.add("hidden"); $("stopBtn").textContent = "Stop";
+  $("goBtn").disabled = false;
+  const done = todo.filter(v => v.status === "mapped").length;
+  $("sum").innerHTML = "<span class='ok'>" + done + " places mapped.</span> Anything that failed can be run again.";
+});
+</script>
+</body>
+</html>
