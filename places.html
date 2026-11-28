@@ -35,6 +35,19 @@ button.sm{width:auto;margin:0 0 0 8px;padding:7px 12px;font-size:.82rem;font-wei
 code{background:#1b1410;padding:2px 6px;border-radius:5px;font-size:.85rem}
 .hidden{display:none}
 </style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+#pinWrap{position:fixed;inset:0;z-index:50;background:rgba(6,4,2,.92);display:flex;align-items:center;justify-content:center;padding:14px}
+.pinCard{width:100%;max-width:560px;background:var(--leather);border:1px solid var(--brass);border-radius:16px;padding:14px}
+.pinCard h3{margin:0 0 4px;font-size:1.1rem}
+#pinMap{height:330px;border-radius:12px;margin-top:10px;background:#0d0906}
+.pinRow{display:flex;gap:10px;margin-top:12px}
+.pinRow button{margin:0}
+.pinSearch{display:flex;gap:8px;align-items:stretch}
+.pinSearch input{margin-top:0}
+.pinSearch button{width:auto;margin:0;padding:0 16px;font-size:.9rem;letter-spacing:0}
+.leaflet-container{font-family:system-ui,sans-serif}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -56,7 +69,14 @@ code{background:#1b1410;padding:2px 6px;border-radius:5px;font-size:.85rem}
     <div class="meta" id="sum">Reading your check-ins…</div>
     <div class="bar"><i id="bar"></i></div>
     <button id="goBtn" type="button" disabled>Look them all up</button>
+    <button id="retryBtn" type="button" class="quiet">Try the failures again, harder</button>
     <button id="stopBtn" type="button" class="quiet hidden">Stop</button>
+  </div>
+
+  <div class="card hidden" id="fixCard">
+    <h2 style="margin-top:0">Needs a precise pin</h2>
+    <div class="meta">Places that only landed on their city centre, or that were never found. Drop a pin where they actually are.</div>
+    <div id="fixList"></div>
   </div>
 
   <div class="card hidden" id="listCard">
@@ -68,6 +88,7 @@ code{background:#1b1410;padding:2px 6px;border-radius:5px;font-size:.85rem}
   <p class="meta" style="margin-top:22px">Geocoding by OpenStreetMap Nominatim, © OpenStreetMap contributors, ODbL.</p>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script>
@@ -100,6 +121,7 @@ async function collect(){
     const cks = await pageAll("checkins", "venue_name, venue_city, beer_id, checked_in_at");
     const beers = await pageAll("beers", "id, brewery_name, brewery_city, brewery_region, brewery_country");
     let saved = [];
+    window._saved = [];
     try {
       const v = await db.from("venues").select("*");
       if (v.error) throw new Error(v.error.message);
@@ -108,7 +130,9 @@ async function collect(){
       $("sum").innerHTML = "<span class='err'>No <code>venues</code> table yet — run the SQL from the message first, then reload.</span>";
       return;
     }
-    const have = new Set(saved.filter(v => v.lat != null).map(v => v.name.toLowerCase()));
+    window._saved = saved;
+    const have = new Set(saved.filter(v => v.lat != null && !v.approx).map(v => v.name.toLowerCase()));
+    drawFix();
     const byId = {}; beers.forEach(b => byId[b.id] = b);
     const seen = new Map();
     cks.forEach(c => {
@@ -141,6 +165,97 @@ async function collect(){
   }
 }
 
+function drawFix(){
+  const rows = (window._saved || []).filter(v => v.approx || v.lat == null);
+  const card = $("fixCard"), box = $("fixList");
+  card.classList.toggle("hidden", rows.length === 0);
+  box.innerHTML = "";
+  rows.sort((a, b) => a.name.localeCompare(b.name)).forEach(v => {
+    const row = document.createElement("div"); row.className = "row";
+    const t = document.createElement("div"); t.className = "t";
+    const n = document.createElement("div"); n.className = "n"; n.textContent = v.name;
+    const s2 = document.createElement("div"); s2.className = "s";
+    s2.innerHTML = "<span class='pill'>" + (v.kind || "venue") + "</span>" +
+      (v.lat == null ? "<span class='err'>not placed</span>" : "<span class='err'>city centre only</span>") +
+      (v.city ? " \u00b7 " + v.city : "");
+    t.appendChild(n); t.appendChild(s2); row.appendChild(t);
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "quiet sm"; b.textContent = "Pin on a map";
+    b.addEventListener("click", () => openPin(v));
+    row.appendChild(b);
+    box.appendChild(row);
+  });
+}
+
+/* drop a pin by hand */
+let pinMap = null, pinMarker = null, pinTarget = null;
+function openPin(v){
+  pinTarget = v;
+  let wrap = $("pinWrap");
+  if (!wrap){
+    wrap = document.createElement("div"); wrap.id = "pinWrap";
+    wrap.innerHTML = '<div class="pinCard">' +
+      '<h3 id="pinName"></h3><div class="meta">Tap the map or drag the pin. Search to jump somewhere first.</div>' +
+      '<div class="pinSearch" style="margin-top:10px"><input id="pinQ" placeholder="Search an address or place">' +
+      '<button type="button" id="pinGo">Find</button></div>' +
+      '<div id="pinMap"></div><div class="meta" id="pinPos" style="margin-top:8px"></div>' +
+      '<div class="pinRow"><button type="button" class="quiet" id="pinCancel">Cancel</button>' +
+      '<button type="button" id="pinSave">Save this spot</button></div></div>';
+    document.body.appendChild(wrap);
+    $("pinCancel").addEventListener("click", closePin);
+    wrap.addEventListener("click", e => { if (e.target === wrap) closePin(); });
+    $("pinGo").addEventListener("click", pinSearch);
+    $("pinQ").addEventListener("keydown", e => { if (e.key === "Enter") pinSearch(); });
+    $("pinSave").addEventListener("click", savePin);
+  }
+  wrap.style.display = "flex";
+  $("pinName").textContent = v.name;
+  $("pinQ").value = [v.name, v.city, v.region].filter(Boolean).join(", ");
+  const lat = v.lat != null ? v.lat : 49.8951, lng = v.lng != null ? v.lng : -97.1384;
+  setTimeout(() => {
+    if (!pinMap){
+      pinMap = L.map("pinMap", { zoomControl: true }).setView([lat, lng], v.lat != null ? 14 : 12);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19, attribution: "© OpenStreetMap contributors" }).addTo(pinMap);
+      pinMarker = L.marker([lat, lng], { draggable: true }).addTo(pinMap);
+      pinMarker.on("dragend", showPos);
+      pinMap.on("click", e => { pinMarker.setLatLng(e.latlng); showPos(); });
+    } else {
+      pinMap.setView([lat, lng], v.lat != null ? 15 : 12);
+      pinMarker.setLatLng([lat, lng]);
+    }
+    pinMap.invalidateSize();
+    showPos();
+  }, 50);
+}
+function showPos(){
+  const p = pinMarker.getLatLng();
+  $("pinPos").textContent = p.lat.toFixed(5) + ", " + p.lng.toFixed(5);
+}
+function closePin(){ const w = $("pinWrap"); if (w) w.style.display = "none"; pinTarget = null; }
+async function pinSearch(){
+  const q = $("pinQ").value.trim();
+  if (!q) return;
+  $("pinPos").textContent = "Searching…";
+  try {
+    const x = await nomSearch(q);
+    if (!x){ $("pinPos").textContent = "Nothing found for that."; return; }
+    const la = parseFloat(x.lat), lo = parseFloat(x.lon);
+    pinMap.setView([la, lo], 16); pinMarker.setLatLng([la, lo]); showPos();
+  } catch (e){ $("pinPos").textContent = "Lookup failed: " + e.message; }
+}
+async function savePin(){
+  if (!pinTarget) return;
+  const p = pinMarker.getLatLng();
+  $("pinSave").disabled = true;
+  const r = await db.from("venues").update({ lat: +p.lat.toFixed(6), lng: +p.lng.toFixed(6), approx: false })
+    .eq("id", pinTarget.id);
+  $("pinSave").disabled = false;
+  if (r.error){ $("pinPos").textContent = "Couldn't save: " + r.error.message; return; }
+  pinTarget.lat = p.lat; pinTarget.lng = p.lng; pinTarget.approx = false;
+  closePin(); drawFix();
+}
+
 function draw(){
   const box = $("list"); box.innerHTML = "";
   todo.slice(0, 200).forEach(v => {
@@ -149,7 +264,7 @@ function draw(){
     const n = document.createElement("div"); n.className = "n"; n.textContent = v.name;
     const s = document.createElement("div"); s.className = "s";
     s.innerHTML = "<span class='pill'>" + v.kind + "</span><span class='pill'>" + v.n + " check-ins</span>" +
-      (v.status ? "<span class='" + (v.status === "skipped" || v.status === "not found" ? "err" : "ok") + "'>" + v.status + "</span>" : (v.city || ""));
+      (v.status ? "<span class='" + (v.status === "mapped" || v.status === "mapped to city" ? "ok" : "err") + "'>" + v.status + "</span>" : (v.city || ""));
     t.appendChild(n); t.appendChild(s); row.appendChild(t);
     if (!v.status){
       const b = document.createElement("button");
@@ -163,36 +278,85 @@ function draw(){
     { className: "meta", textContent: "…and " + (todo.length - 200) + " more" }));
 }
 
-async function geocode(v){
-  const bits = [v.name, v.city, v.region, v.country || "Canada"].filter(Boolean).join(", ");
-  const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&q=" +
-    encodeURIComponent(bits);
+/* Nominatim is fussy about long trade names, so try progressively looser queries */
+function shortName(n){
+  return n.replace(/\s*[-–—|].*$/, "")
+          .replace(/\s*\b(brewing|brewery|brewers|beer|ale)\s+(co\.?|company|works|house|project|collective)\b/ig, " Brewing")
+          .replace(/\s*\b(inc|ltd|llc|co)\.?\b/ig, "")
+          .replace(/\s*@.*$/, "")
+          .replace(/\s{2,}/g, " ").trim();
+}
+async function nomSearch(q, extra){
+  const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&countrycodes=ca&q=" +
+    encodeURIComponent(q) + (extra || "");
   const r = await fetch(url, { headers: { "Accept": "application/json" } });
   if (!r.ok) throw new Error("HTTP " + r.status);
   const list = await r.json();
-  if (!list.length) return null;
-  const x = list[0], a = x.address || {};
-  return { lat: parseFloat(x.lat), lng: parseFloat(x.lon),
-    city: a.city || a.town || a.village || v.city || "", region: a.state || v.region || "",
-    country: a.country || v.country || "Canada", osm_id: x.osm_type + "/" + x.osm_id };
+  return list.length ? list[0] : null;
+}
+async function geocode(v, hard){
+  const city = v.city || "", region = v.region || "", country = v.country || "Canada";
+  const tries = [
+    [v.name, city, region, country].filter(Boolean).join(", "),
+    [v.name, city || region, country].filter(Boolean).join(", ")
+  ];
+  if (hard){
+    const sn = shortName(v.name);
+    if (sn && sn.toLowerCase() !== v.name.toLowerCase()){
+      tries.push([sn, city, region, country].filter(Boolean).join(", "));
+      tries.push([sn, region || "Canada"].filter(Boolean).join(", "));
+    }
+    tries.push([v.name, "Canada"].join(", "));
+  }
+  for (const q of tries){
+    const x = await nomSearch(q);
+    if (x){
+      const a = x.address || {};
+      return { lat: parseFloat(x.lat), lng: parseFloat(x.lon),
+        city: a.city || a.town || a.village || city, region: a.state || region,
+        country: a.country || country, osm_id: x.osm_type + "/" + x.osm_id, q: q };
+    }
+    await new Promise(res => setTimeout(res, 1150));
+  }
+  /* last resort: put it at the centre of its city so it still lands on the map */
+  if (hard && (city || region)){
+    const x = await nomSearch([city, region, country].filter(Boolean).join(", "));
+    if (x){
+      const a = x.address || {};
+      return { lat: parseFloat(x.lat), lng: parseFloat(x.lon), city: city || a.city || "",
+        region: region || a.state || "", country: country, osm_id: null, approx: true, q: "city only" };
+    }
+  }
+  return null;
 }
 
 $("stopBtn").addEventListener("click", () => { stop = true; $("stopBtn").textContent = "Stopping…"; });
+$("retryBtn").addEventListener("click", async () => {
+  window._retryHard = true;
+  await collect();
+  const again = todo.filter(v => !v.status).length;
+  $("sum").innerHTML = "Retrying <b>" + again + "</b> places with looser searches. Anything still missing will be " +
+    "placed at the centre of its city so it at least appears on the map.";
+  $("goBtn").click();
+});
 $("goBtn").addEventListener("click", async () => {
   stop = false;
   $("goBtn").disabled = true; $("stopBtn").classList.remove("hidden");
-  const pending = todo.filter(v => !v.status);
+  const hard = !!window._retryHard;
+  const pending = todo.filter(v => hard ? (v.status === "not found" || v.status === "lookup failed") : !v.status);
+  pending.forEach(v => { v.status = null; });
   for (let i = 0; i < pending.length; i++){
     if (stop) break;
     const v = pending[i];
     try {
-      const g = await geocode(v);
+      const g = await geocode(v, hard);
       if (!g){ v.status = "not found"; }
       else {
         const row = { name: v.name, city: g.city, region: g.region, country: g.country,
-          kind: v.kind, lat: g.lat, lng: g.lng, osm_id: g.osm_id };
-        const r = await db.from("venues").insert(row);
-        v.status = r.error ? "save failed" : "mapped";
+          kind: v.kind, lat: g.lat, lng: g.lng, osm_id: g.osm_id, approx: !!g.approx };
+        const r = await db.from("venues").insert(row).select().single();
+        if (!r.error && r.data){ (window._saved = window._saved || []).push(r.data); drawFix(); }
+        v.status = r.error ? "save failed" : (g.approx ? "mapped to city" : "mapped");
       }
     } catch (e){ v.status = "lookup failed"; }
     $("bar").style.width = Math.round((i + 1) / pending.length * 100) + "%";
@@ -201,7 +365,8 @@ $("goBtn").addEventListener("click", async () => {
   }
   $("stopBtn").classList.add("hidden"); $("stopBtn").textContent = "Stop";
   $("goBtn").disabled = false;
-  const done = todo.filter(v => v.status === "mapped").length;
+  drawFix();
+  const done = todo.filter(v => v.status === "mapped" || v.status === "mapped to city").length;
   $("sum").innerHTML = "<span class='ok'>" + done + " places mapped.</span> Anything that failed can be run again.";
 });
 </script>
