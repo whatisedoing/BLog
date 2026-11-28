@@ -631,7 +631,7 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
   <section id="home" class="hidden">
     <div class="sign">
       <div class="frame"><div class="panel"><svg viewBox="0 0 44 62" fill="none" stroke="#f1e2c4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20h22l-2.6 36.5A4.6 4.6 0 0 1 25.8 61h-7.6a4.6 4.6 0 0 1-4.6-4.5z"/><path d="M11 20c-1.8-1.6-1.6-4.6.6-5.8-.7-3.4 2.6-6.2 5.8-5 1.4-3.4 6.2-3.6 7.8-.3 3-1.6 6.6.8 6.4 4.2 2.4.9 3 4.2 1.4 6.9"/><path d="M18 28v24M26 28v24" stroke-width="2.2" opacity=".55"/></svg><div class="wm">Beer<em>Log</em></div></div></div>
-      <div class="cap">Winnipeg &middot; est. 2026</div>
+      <div class="cap">Winnipeg &middot; est. 2026 &middot; <span id="verTag">v1.7</span></div>
     </div>
     <div class="ledger">
       <div class="lg"><b id="hCk">&ndash;</b><span>Check-ins</span></div>
@@ -933,6 +933,41 @@ function readBF(p){
   };
 }
 
+/* a local index of Canadian breweries, loaded once and searched before the live lookup */
+let breweryIndex = null, breweryIndexTried = false;
+async function loadBreweryIndex(){
+  if (breweryIndex || breweryIndexTried) return breweryIndex;
+  breweryIndexTried = true;
+  try {
+    const r = await fetch("breweries-ca.json", { cache: "force-cache" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    breweryIndex = (d.rows || []).map(x => Object.assign({ _q: (x.n + " " + (x.c || "")).toLowerCase() }, x));
+  } catch (e){ breweryIndex = []; }
+  return breweryIndex;
+}
+function indexMatches(q, limit){
+  if (!breweryIndex) return [];
+  const ql = q.toLowerCase();
+  const hit = breweryIndex.filter(x => x._q.indexOf(ql) >= 0);
+  hit.sort((a, b) => {
+    const as = a.n.toLowerCase().indexOf(ql) === 0 ? 0 : 1, bs = b.n.toLowerCase().indexOf(ql) === 0 ? 0 : 1;
+    if (as !== bs) return as - bs;
+    const am = a.p === "Manitoba" ? 0 : 1, bm = b.p === "Manitoba" ? 0 : 1;
+    return am - bm || a.n.length - b.n.length;
+  });
+  return hit.slice(0, limit || 4);
+}
+function useIndexBrewery(p, x){
+  const set = (id, v) => { $(p + id).value = v || ""; };
+  set("brewery", x.n); set("city", x.c); set("region", x.p);
+  set("country", "Canada"); set("type", x.t); set("web", x.w);
+  meta[p] = { id: null, lat: x.la || null, lng: x.lo || null };
+  const box = $(p + "res"); box.innerHTML = "";
+  box.appendChild(div("meta", "Filled from the Canadian brewery index."));
+  if (typeof ciRefresh === "function") ciRefresh();
+}
+
 function pickBrewery(p, br){
   const set = (id, v) => { $(p + id).value = v || ""; };
   set("brewery", br.name); set("city", br.city); set("region", br.state_province || br.state);
@@ -968,7 +1003,16 @@ async function searchBrewery(p){
       seen.add(k); addBtn(b.brewery_name + " - from your beers", () => useOwnBrewery(p, b));
     }
   });
+  await loadBreweryIndex();
+  if (my !== seq[p]) return;
+  indexMatches(q, 4).forEach(x => {
+    const k = x.n.toLowerCase();
+    if (seen.has(k)) return;
+    seen.add(k);
+    addBtn(x.n + " - " + [x.c, x.p].filter(Boolean).join(", "), () => useIndexBrewery(p, x));
+  });
   if (q.length < 3) return;
+  if (seen.size >= 4) return;
   const note = div("meta", "Searching Open Brewery DB..."); box.appendChild(note);
   try {
     const r = await fetch("https://api.openbrewerydb.org/v1/breweries/search?per_page=5&query=" + encodeURIComponent(q));
@@ -1405,7 +1449,8 @@ function setView(v){
 /* ---------- start-up wiring ---------- */
 $("ebf").innerHTML = bfHTML("e");
 $("bfam").innerHTML = '<option value="">None</option>' + FAMILIES.map(f => "<option>" + f + "</option>").join("");
-wireBF("b"); wireBF("e"); buildServing(); renderFlav(); attachAll();
+wireBF("b"); wireBF("e"); buildServing();
+setTimeout(loadBreweryIndex, 1500); renderFlav(); attachAll();
 [["home", "mdiHome", "Home"], ["app", "mdiListBox", "Log"], ["badges", "mdiStar", "Badges"], ["stats", "mdiChartBar", "Stats"]]
   .forEach(([v, ic, label]) => {
     const b = document.querySelector('#nav .tab[data-view="' + v + '"]');
