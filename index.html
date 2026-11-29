@@ -103,6 +103,48 @@ body{background-image:
   linear-gradient(165deg,#271c14 0%,#1a120d 48%,#110c08 100%);
   background-attachment:fixed;background-repeat:no-repeat;background-size:cover;
   padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
+/* ---------- fill in the gaps ---------- */
+#fillBar{height:7px;border-radius:4px;background:#3a2b1e;overflow:hidden;margin:14px 0 8px}
+#fillBar i{display:block;height:100%;background:linear-gradient(90deg,#8a6a2f,var(--brass));width:0;transition:width .4s}
+.fRow{border-top:1px solid rgba(74,56,38,.7);padding:11px 0}
+.fRow:first-child{border-top:none}
+.fTop{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.fName{font-size:1rem}
+.fName em{font-style:normal;color:var(--muted);font-size:.84rem}
+.fCount{color:var(--muted);font-size:.78rem;white-space:nowrap}
+.fGaps{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.fGap{font-size:.7rem;letter-spacing:.6px;text-transform:uppercase;color:#d98b8b;
+  border:1px solid rgba(217,139,139,.45);border-radius:999px;padding:2px 9px}
+.fGap.ok{color:#8fc0a4;border-color:rgba(143,192,164,.45)}
+.fEdit{margin-top:12px;background:var(--leather2);border:1px solid var(--line);border-radius:8px;padding:12px}
+.fGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fGrid label{margin:0 0 3px}
+.fFull{grid-column:1 / -1}
+.fSwatches{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.fSw{width:30px;height:30px;border-radius:6px;border:2px solid transparent;cursor:pointer;padding:0;margin:0}
+.fSw.on{border-color:var(--parchment)}
+.fColr{display:flex;align-items:center;gap:10px;margin-top:6px}
+.fChip{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);flex:0 0 auto}
+.fBtns{display:flex;gap:8px;margin-top:12px}
+.fBtns button{margin:0;flex:1;font-size:.92rem;padding:10px}
+.fGuess{background:none;border:1px solid var(--brass);color:var(--brass)}
+.fPin{display:flex;justify-content:space-between;gap:10px;align-items:center;
+  border-top:1px solid rgba(74,56,38,.7);padding:11px 0}
+.fPin:first-child{border-top:none}
+.fPin button{width:auto;margin:0;padding:8px 14px;font-size:.86rem;background:none;
+  border:1px solid var(--line);color:var(--parchment);white-space:nowrap}
+#pinWrap{position:fixed;inset:0;z-index:60;background:rgba(6,4,2,.93);display:flex;
+  align-items:center;justify-content:center;padding:14px}
+#pinWrap.hidden{display:none}
+.pinCard{background:var(--leather);border:1px solid var(--brass);border-radius:14px;padding:16px;
+  width:100%;max-width:520px;max-height:92vh;overflow:auto}
+.pinCard h3{margin:0 0 2px;font-size:1.1rem;font-style:italic;color:var(--brass);font-weight:normal}
+#pinMap{height:300px;border-radius:10px;overflow:hidden;margin-top:10px;background:#0f0b07}
+.pinSearch{display:flex;gap:8px}
+.pinSearch input{flex:1}
+.pinSearch button{width:auto;margin:0;padding:10px 16px}
+.pinRow{display:flex;gap:10px;margin-top:12px}
+.pinRow button{flex:1;margin:0}
 /* ---------- map tab ---------- */
 #map{position:fixed;inset:0;z-index:4;background:var(--oak)}
 #mapCanvas{position:absolute;inset:0}
@@ -154,7 +196,13 @@ body{background-image:
 #mapSheet .mClose{position:absolute;right:10px;top:8px;width:30px;height:30px;padding:0;margin:0;
   border-radius:50%;background:none;border:1px solid var(--line);color:var(--muted);line-height:1}
 #mapSheet .mGo{margin-top:12px}
-body.onmap header,body.onmap #menuBtn{display:none}
+body.onmap header{position:fixed;z-index:500;left:0;right:0;top:0;padding:0;margin:0;border:none;
+  background:none;pointer-events:none}
+body.onmap header h1{display:none}
+body.onmap #menuBtn{pointer-events:auto;position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 10px);
+  width:42px;height:42px;padding:0;margin:0;border-radius:50%;background:rgba(23,17,13,.94);
+  border:1px solid var(--line);color:var(--brass);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 14px rgba(0,0,0,.5)}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:4px;margin:0;
   background:rgba(18,13,9,.97);border-top:1px solid var(--line);
   padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
@@ -715,7 +763,7 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
   <section id="home" class="hidden">
     <div class="sign">
       <div class="frame"><div class="panel"><svg viewBox="0 0 44 62" fill="none" stroke="#f1e2c4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20h22l-2.6 36.5A4.6 4.6 0 0 1 25.8 61h-7.6a4.6 4.6 0 0 1-4.6-4.5z"/><path d="M11 20c-1.8-1.6-1.6-4.6.6-5.8-.7-3.4 2.6-6.2 5.8-5 1.4-3.4 6.2-3.6 7.8-.3 3-1.6 6.6.8 6.4 4.2 2.4.9 3 4.2 1.4 6.9"/><path d="M18 28v24M26 28v24" stroke-width="2.2" opacity=".55"/></svg><div class="wm">Beer<em>Log</em></div></div></div>
-      <div class="cap">Winnipeg &middot; est. 2026 &middot; <span id="verTag">v2.0</span></div>
+      <div class="cap">Winnipeg &middot; est. 2026 &middot; <span id="verTag">v1.11</span></div>
     </div>
     <div class="ledger">
       <div class="lg"><b id="hCk">&ndash;</b><span>Check-ins</span></div>
@@ -790,6 +838,19 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
     <div id="stBody"></div>
   </section>
 
+  <section id="fill" class="hidden">
+    <h2 style="margin-top:0">Fill in the gaps</h2>
+    <div class="meta" id="fillWhy">The taste grid needs a bitterness and a colour for every beer. These are
+      the ones still missing something, most-drunk first.</div>
+    <div id="fillTabs" class="tabs" style="margin-top:12px">
+      <button class="tab quiet on" data-fl="beers">Beers</button>
+      <button class="tab quiet" data-fl="places">Places</button>
+    </div>
+    <div id="fillBar"><i></i></div>
+    <div id="fillSum" class="meta"></div>
+    <div id="fillBody"></div>
+  </section>
+
   <section id="badges" class="hidden">
     <h2>Badges</h2>
     <div id="scopeTabs" class="tabs" style="margin-top:0"><button class="tab quiet on" data-scope="all">All time</button><button class="tab quiet" data-scope="since">Since BeerLog</button></div>
@@ -840,6 +901,8 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
 
 <div id="scrim" class="hidden"></div>
 <div id="menu" class="hidden" role="menu">
+  <button id="fillBtn" type="button" role="menuitem">Fill in the gaps</button>
+  <div class="sep"></div>
   <button id="exportBtn" type="button" role="menuitem">Download backup (CSV)</button>
   <div id="exportMsg" class="msg meta"></div>
   <div class="sep"></div>
@@ -1535,7 +1598,7 @@ function renderBadges(){
 let currentView = "home";
 function setView(v){
   currentView = v;
-  ["home", "app", "detail", "badges", "stats", "search", "ci", "map"].forEach(id => $(id).classList.toggle("hidden", id !== v));
+  ["home", "app", "detail", "badges", "stats", "search", "ci", "map", "fill"].forEach(id => $(id).classList.toggle("hidden", id !== v));
   $("nav").classList.toggle("hidden", v === "search");
   document.body.classList.toggle("onsearch", v === "search");
   document.body.classList.toggle("onhome", v === "home");
@@ -1546,6 +1609,7 @@ function setView(v){
   if (v === "stats" && window.renderStats) renderStats();
   if (v === "home") renderHome();
   if (v === "map") renderMap();
+  if (v === "fill") renderFill();
   if (v === "search") renderSearch();
 }
 
@@ -2609,7 +2673,7 @@ function show(session){
   const was = signedIn; signedIn = !!session; currentUserId = session && session.user ? session.user.id : null;
   $("login").classList.toggle("hidden", signedIn);
   $("menuBtn").classList.toggle("hidden", !signedIn);
-  if (!signedIn){ ["home", "app", "detail", "badges", "stats", "search", "ci", "map", "nav", "menu", "scrim"].forEach(id => $(id).classList.add("hidden"));
+  if (!signedIn){ ["home", "app", "detail", "badges", "stats", "search", "ci", "map", "fill", "nav", "menu", "scrim"].forEach(id => $(id).classList.add("hidden"));
     document.body.classList.remove("onhome"); currentBeerId = null; return; }
   if (!was){ try { history.replaceState({ view: "home" }, ""); } catch (e) {} showHome(); }
 }
@@ -3314,6 +3378,380 @@ $("mapMe").addEventListener("click", () => {
     setTimeout(drawMapLayer, 900);
   }, () => { drawMapLayer(); }, { enableHighAccuracy: true, timeout: 8000 });
 });
+
+/* ---------- fill in the gaps ---------- */
+/* beer colour on the SRM scale, 1 (straw) to 40 (black) */
+const SRM_HEX = ["#FFE699","#FFE699","#FFD878","#FFCA5A","#FFBF42","#FBB123","#F8A733","#F39C00","#EA8F00",
+  "#E58500","#DE7C00","#D77200","#CF6900","#CB6200","#C35900","#BB5100","#B54C00","#B04500","#A63E00",
+  "#A13700","#9B3200","#952D00","#8E2900","#882300","#821E00","#7B1A00","#771900","#701400","#6A0E00",
+  "#660D00","#5E0B00","#5A0A02","#560903","#520907","#4C0505","#470606","#440607","#3F0708","#3B0607",
+  "#3A070B","#36080A"];
+function srmHex(v){
+  const n = Math.max(1, Math.min(40, Math.round(+v || 1)));
+  return SRM_HEX[n];
+}
+const SRM_PICKS = [2, 3, 4, 6, 8, 10, 13, 17, 20, 25, 30, 35, 40];
+
+/* what a style usually measures, for the one-tap estimate */
+const FAM_REF = { "IPA": [55, 7], "Pale Ale": [38, 7], "Stout & Porter": [38, 34], "Lager": [20, 6],
+  "Pilsner": [35, 4], "Sour": [9, 6], "Wheat": [13, 5], "Belgian & Farmhouse": [25, 8],
+  "Amber & Red": [28, 14], "Brown Ale": [25, 20], "Blonde & Golden": [20, 5],
+  "Strong Ale": [48, 18], "Other": [20, 8] };
+const STYLE_REF = [
+  [/imperial stout|russian imperial|pastry stout/, 60, 40], [/milk stout|sweet stout|oatmeal stout/, 28, 35],
+  [/dry stout|irish stout/, 40, 38], [/baltic porter/, 32, 32],
+  [/triple ipa|tipa/, 90, 8], [/double ipa|imperial ipa|dipa/, 72, 8],
+  [/hazy|new england|neipa|juicy/, 45, 6], [/milkshake/, 30, 6],
+  [/session ipa/, 40, 6], [/black ipa/, 65, 32], [/white ipa/, 45, 5], [/brut ipa/, 35, 4],
+  [/west coast/, 68, 7],
+  [/gose|berliner/, 8, 4], [/lambic|gueuze/, 10, 7], [/fruit(ed)? sour|smoothie sour|slushy/, 8, 8],
+  [/kettle sour/, 8, 6],
+  [/doppelbock/, 24, 26], [/bock/, 23, 16], [/dunkel/, 20, 18], [/schwarz/, 25, 28],
+  [/m[aä]rzen|oktoberfest/, 23, 12], [/vienna/, 24, 12], [/helles/, 18, 4],
+  [/k[oö]lsch/, 22, 4], [/cream ale/, 17, 4],
+  [/witbier|blanche/, 13, 4], [/hefeweizen|weissbier|weizen/, 13, 5], [/dunkelweizen/, 15, 18],
+  [/tripel/, 30, 7], [/dubbel/, 20, 18], [/quad|belgian dark strong/, 25, 24], [/saison/, 25, 7],
+  [/barley ?wine/, 65, 18], [/wee heavy|scotch ale/, 25, 20], [/old ale/, 45, 17],
+  [/shandy|radler/, 8, 4], [/cider/, 5, 3], [/fruit beer/, 12, 6], [/pumpkin/, 18, 14],
+  [/brown ale/, 25, 20], [/mild/, 16, 17], [/red ale|irish red/, 25, 13], [/amber/, 30, 14],
+  [/pale lager|light lager|lager - pale/, 12, 4], [/pilsner|pils\b/, 35, 4]
+];
+function guessFor(beer){
+  const st = (beer.style || "").toLowerCase();
+  for (const [re, ibu, srm] of STYLE_REF) if (re.test(st)) return { ibu: ibu, srm: srm };
+  const fam = beer.style_family || familyOf(beer.style || "");
+  const r = FAM_REF[fam];
+  return r ? { ibu: r[0], srm: r[1] } : null;
+}
+
+const FILL_FIELDS = [["abv", "ABV"], ["ibu", "IBU"], ["srm", "Colour"], ["style", "Style"]];
+function missingOf(b){
+  return FILL_FIELDS.filter(([k]) => b[k] == null || b[k] === "").map(([, label]) => label);
+}
+let fillTab = "beers", fillOpen = null;
+
+function renderFill(){
+  document.querySelectorAll("#fillTabs .tab").forEach(t => t.classList.toggle("on", t.dataset.fl === fillTab));
+  let dl = $("flStyles");
+  if (!dl){ dl = document.createElement("datalist"); dl.id = "flStyles"; document.body.appendChild(dl); }
+  dl.innerHTML = "";
+  [...new Set(beers.map(b => b.style).filter(Boolean))].sort().forEach(v => {
+    const o = document.createElement("option"); o.value = v; dl.appendChild(o);
+  });
+  const box = $("fillBody"); box.innerHTML = "";
+  if (fillTab === "beers") renderFillBeers(box); else renderFillPlaces(box);
+}
+
+function renderFillBeers(box){
+  $("fillWhy").textContent = "The taste grid needs a bitterness and a colour for every beer. " +
+    "These are the ones still missing something, most-drunk first.";
+  const rows = beers.map(b => ({ beer: b, n: (stats[b.id] || {}).n || 0, gaps: missingOf(b) }))
+    .filter(r => r.gaps.length)
+    .sort((a, b2) => b2.n - a.n || a.beer.name.localeCompare(b2.beer.name));
+  const done = beers.length - rows.length;
+  $("fillBar").firstElementChild.style.width = (beers.length ? done / beers.length * 100 : 0) + "%";
+  $("fillSum").innerHTML = "<b>" + done + "</b> of " + beers.length + " beers complete · " +
+    rows.length + " to go";
+  if (!rows.length){
+    box.appendChild(div("empty", "Every beer has its details. Nothing to fill in."));
+    return;
+  }
+  const bulk = document.createElement("button");
+  bulk.type = "button"; bulk.className = "quiet";
+  bulk.textContent = "Estimate all " + rows.length + " from their style";
+  bulk.addEventListener("click", () => estimateAll(rows));
+  box.appendChild(bulk);
+  box.appendChild(div("meta", "Estimates are worked out from the style and show as hollow dots on the " +
+    "taste grid, so you can always tell them from numbers you entered yourself."));
+
+  const list = div("card"); list.style.marginTop = "12px";
+  rows.slice(0, 60).forEach(r => list.appendChild(fillRow(r)));
+  box.appendChild(list);
+  if (rows.length > 60) box.appendChild(div("meta", "Showing the first 60. Fill these in and the rest move up."));
+}
+
+function fillRow(r){
+  const b = r.beer;
+  const row = div("fRow");
+  const top = div("fTop");
+  const nm = div("fName"); nm.textContent = b.name;
+  if (b.brewery_name){ const e = document.createElement("em"); e.textContent = " · " + b.brewery_name; nm.appendChild(e); }
+  top.appendChild(nm);
+  top.appendChild(div("fCount", countText(r.n)));
+  row.appendChild(top);
+  const gaps = div("fGaps");
+  FILL_FIELDS.forEach(([k, label]) => {
+    const g = div("fGap" + (b[k] == null || b[k] === "" ? "" : " ok"), label);
+    gaps.appendChild(g);
+  });
+  row.appendChild(gaps);
+  top.addEventListener("click", () => {
+    const open = row.querySelector(".fEdit");
+    if (open){ open.remove(); fillOpen = null; return; }
+    document.querySelectorAll("#fillBody .fEdit").forEach(e => e.remove());
+    fillOpen = b.id;
+    row.appendChild(fillEditor(b, row));
+  });
+  gaps.addEventListener("click", () => top.click());
+  if (fillOpen === b.id) row.appendChild(fillEditor(b, row));
+  return row;
+}
+
+function fillEditor(b, row){
+  const wrap = div("fEdit");
+  const grid = div("fGrid");
+  function field(label, id, attrs, value, full){
+    const cell = div(full ? "fFull" : "");
+    const l = document.createElement("label"); l.textContent = label; l.setAttribute("for", id);
+    const i = document.createElement("input"); i.id = id;
+    Object.keys(attrs).forEach(k => i.setAttribute(k, attrs[k]));
+    if (value != null) i.value = value;
+    cell.appendChild(l); cell.appendChild(i); grid.appendChild(cell);
+    return i;
+  }
+  const style = field("Style", "fl_style_" + b.id, { list: "flStyles", autocomplete: "off" }, b.style || "", true);
+  const abv = field("ABV %", "fl_abv_" + b.id, { type: "number", step: "0.1", min: "0", max: "30", inputmode: "decimal" }, b.abv != null ? b.abv : "");
+  const ibu = field("IBU", "fl_ibu_" + b.id, { type: "number", step: "1", min: "0", max: "150", inputmode: "numeric" }, b.ibu != null ? b.ibu : "");
+  wrap.appendChild(grid);
+
+  const cl = document.createElement("label"); cl.textContent = "Colour"; wrap.appendChild(cl);
+  const colr = div("fColr");
+  const chip = div("fChip");
+  const sw = div("fSwatches");
+  let srmVal = b.srm != null ? +b.srm : null;
+  function paint(){
+    chip.style.background = srmVal == null ? "transparent" : srmHex(srmVal);
+    chip.textContent = "";
+    if (srmVal == null){ chip.style.border = "1px dashed var(--line)"; }
+    else chip.style.border = "1px solid var(--line)";
+    sw.querySelectorAll(".fSw").forEach(x => x.classList.toggle("on", +x.dataset.srm === srmVal));
+  }
+  SRM_PICKS.forEach(v => {
+    const s = document.createElement("button");
+    s.type = "button"; s.className = "fSw"; s.dataset.srm = v;
+    s.style.background = srmHex(v);
+    s.setAttribute("aria-label", "Colour " + v);
+    s.addEventListener("click", () => { srmVal = v; paint(); });
+    sw.appendChild(s);
+  });
+  colr.appendChild(chip); wrap.appendChild(colr); wrap.appendChild(sw);
+  paint();
+
+  const msg = div("msg meta");
+  const btns = div("fBtns");
+  const guess = document.createElement("button");
+  guess.type = "button"; guess.className = "fGuess"; guess.textContent = "Use typical values";
+  guess.addEventListener("click", () => {
+    const g = guessFor(b);
+    if (!g){ msg.textContent = "Give it a style first and I can estimate the rest."; return; }
+    if (!ibu.value) ibu.value = g.ibu;
+    if (srmVal == null){ srmVal = g.srm; paint(); }
+    msg.textContent = "Typical for " + (b.style || b.style_family || "this style") + ". Adjust anything that looks wrong.";
+  });
+  const save = document.createElement("button");
+  save.type = "button"; save.textContent = "Save";
+  save.addEventListener("click", async () => {
+    save.disabled = true; msg.textContent = "Saving…";
+    const patch = {};
+    const est = (b.est_fields || []).filter(f => f !== "ibu" && f !== "srm");
+    const g = guessFor(b);
+    if (style.value.trim() !== (b.style || "")){
+      patch.style = style.value.trim() || null;
+      patch.style_family = patch.style ? familyOf(patch.style) : null;
+    }
+    if (abv.value !== "") patch.abv = parseFloat(abv.value);
+    if (ibu.value !== ""){
+      patch.ibu = parseInt(ibu.value, 10);
+      if (g && patch.ibu === g.ibu && (b.ibu == null)) est.push("ibu");
+    }
+    if (srmVal != null){
+      patch.srm = srmVal;
+      if (g && srmVal === g.srm && b.srm == null) est.push("srm");
+    }
+    patch.est_fields = est;
+    const r = await db.from("beers").update(patch).eq("id", b.id);
+    save.disabled = false;
+    if (r.error){ msg.textContent = "Could not save: " + r.error.message; msg.className = "msg err"; return; }
+    Object.assign(b, patch);
+    fillOpen = null;
+    renderFill();
+  });
+  btns.appendChild(guess); btns.appendChild(save);
+  wrap.appendChild(btns); wrap.appendChild(msg);
+  return wrap;
+}
+
+async function estimateAll(rows){
+  const box = $("fillBody");
+  const note = div("meta", "Estimating…");
+  box.prepend(note);
+  let n = 0, skipped = 0, failed = 0;
+  const jobs = [];
+  rows.forEach(r => {
+    const b = r.beer;
+    const g = guessFor(b);
+    if (!g){ skipped++; return; }
+    const patch = {}, est = (b.est_fields || []).slice();
+    if (b.ibu == null){ patch.ibu = g.ibu; if (est.indexOf("ibu") < 0) est.push("ibu"); }
+    if (b.srm == null){ patch.srm = g.srm; if (est.indexOf("srm") < 0) est.push("srm"); }
+    if (!Object.keys(patch).length) return;
+    patch.est_fields = est;
+    jobs.push({ beer: b, patch: patch });
+  });
+  /* a few at a time, so several hundred beers don't mean several hundred waits */
+  let next = 0;
+  async function worker(){
+    while (next < jobs.length){
+      const j = jobs[next++];
+      try {
+        const res = await db.from("beers").update(j.patch).eq("id", j.beer.id);
+        if (res.error) failed++; else { Object.assign(j.beer, j.patch); n++; }
+      } catch (e){ failed++; }
+      note.textContent = "Estimating… " + (n + failed) + " of " + jobs.length;
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(6, jobs.length) }, worker));
+  note.remove();
+  renderFill();
+  $("fillSum").innerHTML += " · <span class='ok'>estimated " + n + "</span>" +
+    (skipped ? " · " + skipped + " need a style first" : "") +
+    (failed ? " · <span class='err'>" + failed + " wouldn't save</span>" : "");
+}
+
+/* ---------- places that still need a pin ---------- */
+function renderFillPlaces(box){
+  $("fillWhy").textContent = "Places that never got coordinates, or that only landed on their city centre. " +
+    "Drop a pin and they appear on the map properly.";
+  const rows = venueRows.filter(v => v.lat == null || v.approx)
+    .map(v => ({ v: v, n: countAtPlace(v.name) }))
+    .sort((a, b) => b.n - a.n || a.v.name.localeCompare(b.v.name));
+  const placed = venueRows.length - rows.length;
+  $("fillBar").firstElementChild.style.width = (venueRows.length ? placed / venueRows.length * 100 : 0) + "%";
+  $("fillSum").innerHTML = "<b>" + placed + "</b> of " + venueRows.length + " places pinned exactly · " +
+    rows.length + " to go";
+  if (!rows.length){
+    box.appendChild(div("empty", venueRows.length
+      ? "Every place has a precise pin."
+      : "No places saved yet. Run places.html once to look them all up."));
+    return;
+  }
+  const list = div("card");
+  rows.forEach(r => {
+    const row = div("fPin");
+    const t = div("");
+    const nm = div("fName"); nm.textContent = r.v.name;
+    t.appendChild(nm);
+    t.appendChild(div("fCount", [r.v.kind === "brewery" ? "Brewery" : "Venue",
+      r.v.lat == null ? "not placed" : "city centre only", r.v.city].filter(Boolean).join(" · ") +
+      (r.n ? " · " + countText(r.n) : "")));
+    row.appendChild(t);
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = r.v.lat == null ? "Place it" : "Move pin";
+    b.addEventListener("click", () => openPin(r.v));
+    row.appendChild(b);
+    list.appendChild(row);
+  });
+  box.appendChild(list);
+}
+function countAtPlace(name){
+  const k = (name || "").toLowerCase();
+  let n = 0;
+  allCk.forEach(c => { if ((c.venue_name || "").toLowerCase() === k) n++; });
+  if (n) return n;
+  const ids = beers.filter(b => (b.brewery_name || "").toLowerCase() === k).map(b => b.id);
+  if (!ids.length) return 0;
+  allCk.forEach(c => { if (ids.indexOf(c.beer_id) >= 0) n++; });
+  return n;
+}
+
+let pinMap = null, pinMarker = null, pinTarget = null;
+async function openPin(v){
+  const ok = await ensureLeaflet();
+  if (!ok){ alert("Couldn't load the map. Check your connection and try again."); return; }
+  pinTarget = v;
+  let wrap = $("pinWrap");
+  if (!wrap){
+    wrap = document.createElement("div"); wrap.id = "pinWrap"; wrap.className = "hidden";
+    wrap.innerHTML = '<div class="pinCard"><h3 id="pinName"></h3>' +
+      '<div class="meta">Tap the map or drag the pin. Search to jump somewhere first.</div>' +
+      '<div class="pinSearch" style="margin-top:10px"><input id="pinQ" placeholder="Search an address or place">' +
+      '<button type="button" id="pinGo" class="quiet">Find</button></div>' +
+      '<div id="pinMap"></div><div class="meta" id="pinPos" style="margin-top:8px"></div>' +
+      '<div class="pinRow"><button type="button" class="quiet" id="pinCancel">Cancel</button>' +
+      '<button type="button" id="pinSave">Save this spot</button></div></div>';
+    document.body.appendChild(wrap);
+    $("pinCancel").addEventListener("click", closePin);
+    wrap.addEventListener("click", e => { if (e.target === wrap) closePin(); });
+    $("pinGo").addEventListener("click", pinSearch);
+    $("pinQ").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); pinSearch(); } });
+    $("pinSave").addEventListener("click", savePin);
+    wireClears(wrap);
+  }
+  wrap.classList.remove("hidden");
+  $("pinName").textContent = v.name;
+  $("pinQ").value = v.name + (v.city ? ", " + v.city : "");
+  if ($("pinQ")._clrToggle) $("pinQ")._clrToggle();
+  const lat = v.lat != null ? +v.lat : 49.8951, lng = v.lng != null ? +v.lng : -97.1384;
+  if (!pinMap){
+    pinMap = L.map("pinMap", { zoomControl: true }).setView([lat, lng], v.lat != null ? 15 : 12);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+      { maxZoom: 19, subdomains: "abcd", attribution: "© OpenStreetMap contributors © CARTO" }).addTo(pinMap);
+    const pinIcon = L.divIcon({ className: "", iconSize: [26, 34], iconAnchor: [13, 33],
+      html: '<svg viewBox="0 0 24 32" width="26" height="34" aria-hidden="true">' +
+            '<path d="M12,1A9,9 0 0,0 3,10C3,17 12,31 12,31C12,31 21,17 21,10A9,9 0 0,0 12,1Z" ' +
+            'fill="#d1a049" stroke="#f0cf8e" stroke-width="1.6"/>' +
+            '<circle cx="12" cy="10" r="3.4" fill="#1b1209"/></svg>' });
+    pinMarker = L.marker([lat, lng], { draggable: true, icon: pinIcon }).addTo(pinMap);
+    pinMarker.on("dragend", showPinPos);
+    pinMap.on("click", e => { pinMarker.setLatLng(e.latlng); showPinPos(); });
+  } else {
+    pinMap.setView([lat, lng], v.lat != null ? 15 : 12);
+    pinMarker.setLatLng([lat, lng]);
+  }
+  showPinPos();
+  setTimeout(() => pinMap.invalidateSize(), 80);
+}
+function showPinPos(){
+  const p = pinMarker.getLatLng();
+  $("pinPos").textContent = p.lat.toFixed(5) + ", " + p.lng.toFixed(5);
+}
+function closePin(){ const w = $("pinWrap"); if (w) w.classList.add("hidden"); pinTarget = null; }
+async function pinSearch(){
+  const q = $("pinQ").value.trim();
+  if (!q) return;
+  $("pinPos").textContent = "Searching…";
+  try {
+    const r = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" +
+      encodeURIComponent(q), { headers: { "Accept": "application/json" } });
+    const d = await r.json();
+    if (!d.length){ $("pinPos").textContent = "Nothing found — drag the pin instead."; return; }
+    const ll = [parseFloat(d[0].lat), parseFloat(d[0].lon)];
+    pinMap.setView(ll, 16);
+    pinMarker.setLatLng(ll);
+    showPinPos();
+  } catch (e){ $("pinPos").textContent = "Couldn't reach OpenStreetMap just now."; }
+}
+async function savePin(){
+  if (!pinTarget) return;
+  const p = pinMarker.getLatLng();
+  $("pinSave").disabled = true;
+  $("pinPos").textContent = "Saving…";
+  const row = { lat: +p.lat.toFixed(6), lng: +p.lng.toFixed(6), approx: false };
+  const r = await db.from("venues").update(row).eq("id", pinTarget.id);
+  $("pinSave").disabled = false;
+  if (r.error){ $("pinPos").textContent = "Could not save: " + r.error.message; return; }
+  Object.assign(pinTarget, row);
+  rememberVenueGeo(pinTarget.name, row.lat, row.lng, pinTarget.city, pinTarget.region,
+    pinTarget.country, pinTarget.kind, pinTarget.osm_id);
+  closePin();
+  mapFitted = false;
+  renderFill();
+}
+
+document.querySelectorAll("#fillTabs .tab").forEach(t => t.addEventListener("click", () => {
+  fillTab = t.dataset.fl; fillOpen = null; renderFill();
+}));
+$("fillBtn").addEventListener("click", () => { back(); setTimeout(() => goView("fill"), 60); });
 
 db.auth.getSession().then(({ data }) => show(data.session));
 db.auth.onAuthStateChange((_evt, session) => show(session));
