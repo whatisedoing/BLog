@@ -18,7 +18,8 @@ const S = {
   topSort: "rating", topN: 10,
   yir: null, yirTop: 5,
   tagDim: "brewery", tagVal: null, tagSort: "rating", tagQ: "", tagListSort: "n", tagN: 30, ckN: 25,
-  recN: 10, flavMin: 3
+  recN: 10, flavMin: 3,
+  gx: "ibu", gy: "srm", gScale: "abs", gNotes: false, gZones: true, gSel: null
 };
 
 /* ---------- tiny helpers ---------- */
@@ -762,6 +763,341 @@ function flavTab(root, all){
     c.appendChild(btn("quiet st-more", "Show more (" + Math.min(10, good.length - S.recN) + " more)", () => { S.recN += 10; render(); }));
 }
 
+/* ---------- taste grid ---------- */
+const SRM_COL = ["#FFE699","#FFE699","#FFD878","#FFCA5A","#FFBF42","#FBB123","#F8A733","#F39C00","#EA8F00",
+  "#E58500","#DE7C00","#D77200","#CF6900","#CB6200","#C35900","#BB5100","#B54C00","#B04500","#A63E00",
+  "#A13700","#9B3200","#952D00","#8E2900","#882300","#821E00","#7B1A00","#771900","#701400","#6A0E00",
+  "#660D00","#5E0B00","#5A0A02","#560903","#520907","#4C0505","#470606","#440607","#3F0708","#3B0607",
+  "#3A070B","#36080A"];
+const srmCol = v => SRM_COL[Math.max(1, Math.min(40, Math.round(+v || 1)))];
+const SRM_WORD = [[3,"straw"],[5,"gold"],[7,"deep gold"],[10,"amber"],[14,"copper"],[18,"red-brown"],
+  [24,"brown"],[30,"dark brown"],[40,"black"]];
+const srmWord = v => (SRM_WORD.find(w => v <= w[0]) || SRM_WORD[SRM_WORD.length - 1])[1];
+/* venueRows and friends live in the main script's scope, not on window */
+const vRows = () => (typeof venueRows !== "undefined" && venueRows) ? venueRows : [];
+
+function gridCss(){
+  if (document.getElementById("gdCss")) return;
+  const s = document.createElement("style"); s.id = "gdCss";
+  s.textContent = [
+    ".gd-wrap{position:relative;margin-top:14px}",
+    ".gd-plot{width:100%;display:block;background:#140f0a;border:1px solid var(--line);border-radius:8px;touch-action:none}",
+    ".gd-ax{color:var(--muted);font-size:.78rem;display:flex;justify-content:space-between;margin-top:6px}",
+    ".gd-up{color:var(--muted);font-size:.78rem;margin-top:14px}",
+    ".gd-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}",
+    ".gd-pick label{margin:0 0 3px}",
+    ".gd-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}",
+    ".gd-chip{width:auto;margin:0;padding:6px 12px;font-size:.84rem;background:none;" +
+      "border:1px solid var(--line);color:var(--muted);border-radius:999px}",
+    ".gd-chip.on{border-color:var(--brass);color:var(--brass);background:rgba(209,160,73,.12)}",
+    ".gd-cap{min-height:3.4em;margin-top:10px;background:var(--leather);border:1px solid var(--line);" +
+      "border-radius:6px;padding:10px 12px}",
+    ".gd-cap .n{font-size:1rem}",
+    ".gd-cap .s{color:var(--muted);font-size:.84rem;margin-top:2px}",
+    ".gd-cap button{width:auto;margin:8px 0 0;padding:7px 14px;font-size:.86rem}",
+    ".gd-key{color:var(--muted);font-size:.78rem;margin-top:10px;line-height:1.7}",
+    ".gd-key b{color:var(--parchment);font-weight:normal}",
+    ".gd-miss{color:var(--muted);font-size:.8rem;margin-top:8px}"
+  ].join("\n");
+  document.head.appendChild(s);
+}
+
+/* how far a brewery is from the place you drink most */
+let homePt = null;
+function homePoint(){
+  if (homePt) return homePt;
+  const counts = {};
+  allCk.forEach(c => { const n = low(c.venue_name); if (n) counts[n] = (counts[n] || 0) + 1; });
+  let best = null, bestN = 0;
+  (vRows()).forEach(v => {
+    if (v.lat == null) return;
+    /* a venue you actually call home wins outright */
+    if (low(v.name) === "home"){ best = v; bestN = Infinity; return; }
+    const n = counts[low(v.name)] || 0;
+    if (n > bestN){ bestN = n; best = v; }
+  });
+  homePt = best ? { lat: +best.lat, lng: +best.lng, name: best.name }
+                : { lat: 49.8951, lng: -97.1384, name: "Winnipeg" };
+  return homePt;
+}
+function kmBetween(a, b){
+  const R = 6371, t = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * t, dLng = (b.lng - a.lng) * t;
+  const h = Math.sin(dLat / 2) ** 2 +
+    Math.cos(a.lat * t) * Math.cos(b.lat * t) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+function breweryPoint(b){
+  if (b.brewery_lat != null && b.brewery_lng != null) return { lat: +b.brewery_lat, lng: +b.brewery_lng };
+  const v = (vRows()).find(x => low(x.name) === low(b.brewery_name) && x.lat != null);
+  return v ? { lat: +v.lat, lng: +v.lng } : null;
+}
+function distOf(b){
+  const p = breweryPoint(b);
+  if (!p) return null;
+  return Math.round(kmBetween(homePoint(), p));
+}
+
+const GM = {
+  ibu: { label: "Bitterness", unit: "IBU", abs: [0, 100], lo: "Smooth", hi: "Bitter",
+    get: e => e.b.ibu != null ? +e.b.ibu : null, est: e => (e.b.est_fields || []).indexOf("ibu") >= 0 },
+  srm: { label: "Colour", unit: "", abs: [1, 40], lo: "Pale", hi: "Dark", flip: true,
+    get: e => e.b.srm != null ? +e.b.srm : null, est: e => (e.b.est_fields || []).indexOf("srm") >= 0,
+    fmt: v => srmWord(v) + " (" + Math.round(v) + " of 40)" },
+  abv: { label: "Strength", unit: "% ABV", abs: [0, 12], lo: "Light", hi: "Strong",
+    get: e => e.b.abv != null ? +e.b.abv : null },
+  rating: { label: "Your rating", unit: "", abs: [1, 5], lo: "Lower", hi: "Higher",
+    get: e => e.avg, fmt: v => v.toFixed(2) + " stars" },
+  count: { label: "Times you've had it", unit: "", abs: null, lo: "Once", hi: "Often",
+    get: e => e.n, fmt: v => plural(v, "check-in", "check-ins") },
+  dist: { label: "Brewery distance from home", unit: "km", abs: null, lo: "Near", hi: "Far",
+    get: e => distOf(e.b), fmt: v => Math.round(v) + " km away" }
+};
+const GM_ORDER = ["ibu", "srm", "abv", "rating", "count", "dist"];
+
+/* rough homes of the big style families, for the hints overlay (x = IBU, y = colour) */
+const STYLE_ZONES = [
+  ["Pale lager & pilsner", 6, 42, 2, 7],
+  ["Wheat & blonde", 6, 26, 3, 8],
+  ["Sours", 2, 16, 3, 12],
+  ["Pale ale & IPA", 30, 78, 5, 11],
+  ["Amber & brown", 16, 42, 12, 23],
+  ["Stout & porter", 24, 62, 28, 40]
+];
+
+function gridBeers(all){
+  const m = new Map();
+  all.forEach(x => {
+    if (!x.b || !x.b.id) return;
+    const e = m.get(x.b.id) || { b: x.b, n: 0, sum: 0, rated: 0, last: 0 };
+    e.n++;
+    if (x.r != null){ e.sum += x.r; e.rated++; }
+    if (x.ms > e.last) e.last = x.ms;
+    m.set(x.b.id, e);
+  });
+  return [...m.values()].map(e => { e.avg = e.rated ? e.sum / e.rated : null; return e; });
+}
+
+function gridTab(root, all){
+  gridCss();
+  const xm = GM[S.gx], ym = GM[S.gy];
+  root.appendChild(el("div", "st-sub", "Every beer you have logged, placed by two measurements. " +
+    "Tap a dot to see which beer it is."));
+
+  /* axis pickers */
+  const pick = el("div", "gd-pick");
+  [["Across", "gx"], ["Up and down", "gy"]].forEach(([lab, key]) => {
+    const cell = el("div");
+    const l = el("label", null, lab); cell.appendChild(l);
+    const sel = el("select");
+    GM_ORDER.forEach(k => {
+      const o = el("option", null, GM[k].label + (GM[k].unit ? " (" + GM[k].unit + ")" : ""));
+      o.value = k; if (S[key] === k) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener("change", () => {
+      if (sel.value === S[key === "gx" ? "gy" : "gx"]){
+        /* don't let both axes show the same thing */
+        S[key === "gx" ? "gy" : "gx"] = S[key];
+      }
+      S[key] = sel.value; S.gSel = null; render();
+    });
+    cell.appendChild(sel); pick.appendChild(cell);
+  });
+  root.appendChild(pick);
+
+  /* toggles */
+  const chips = el("div", "gd-chips");
+  function chip(text, on, fn){ const b = btn("gd-chip" + (on ? " on" : ""), text, fn); chips.appendChild(b); }
+  chip(S.gScale === "abs" ? "Full scale" : "Zoomed to your beers", true,
+    () => { S.gScale = S.gScale === "abs" ? "rel" : "abs"; render(); });
+  chip("Tasting notes", S.gNotes, () => { S.gNotes = !S.gNotes; render(); });
+  const zonesFit = S.gx === "ibu" && S.gy === "srm";
+  if (zonesFit) chip("Style regions", S.gZones, () => { S.gZones = !S.gZones; render(); });
+  root.appendChild(chips);
+
+  /* the data */
+  const rows = gridBeers(all);
+  const pts = [];
+  let missing = 0;
+  rows.forEach(e => {
+    const x = xm.get(e), y = ym.get(e);
+    if (x == null || y == null || isNaN(x) || isNaN(y)){ missing++; return; }
+    pts.push({ e: e, x: x, y: y, est: (xm.est && xm.est(e)) || (ym.est && ym.est(e)) });
+  });
+  if (!pts.length){
+    root.appendChild(el("div", "empty", "No beer has both of those recorded yet. " +
+      "Fill in the gaps from the menu and they will appear here."));
+    return;
+  }
+
+  function span(m, vals){
+    if (S.gScale === "abs" && m.abs) return m.abs.slice();
+    let lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    if (hi - lo < 1e-6){ lo -= 1; hi += 1; }
+    const pad = (hi - lo) * 0.08;
+    return [lo - pad, hi + pad];
+  }
+  const xs = span(xm, pts.map(p => p.x)), ys = span(ym, pts.map(p => p.y));
+
+  /* draw */
+  const W = 1000, H = 1000, PAD = 34;
+  const sx = v => PAD + (v - xs[0]) / (xs[1] - xs[0]) * (W - PAD * 2);
+  const sy = v => {
+    const t = (v - ys[0]) / (ys[1] - ys[0]);
+    return ym.flip ? PAD + t * (H - PAD * 2) : H - PAD - t * (H - PAD * 2);
+  };
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  svg.setAttribute("class", "gd-plot");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", xm.label + " against " + ym.label + " for " + pts.length + " beers");
+  function mk(tag, attrs){
+    const n = document.createElementNS(NS, tag);
+    Object.keys(attrs).forEach(k => n.setAttribute(k, attrs[k]));
+    return n;
+  }
+
+  /* style regions sit behind everything */
+  const zoneLabels = [];
+  if (zonesFit && S.gZones){
+    STYLE_ZONES.forEach(([name, x1, x2, y1, y2]) => {
+      const a = sx(Math.max(x1, xs[0])), b2 = sx(Math.min(x2, xs[1]));
+      const c = sy(Math.max(y1, ys[0])), d = sy(Math.min(y2, ys[1]));
+      const top = Math.min(c, d), h = Math.abs(d - c), w = b2 - a;
+      if (w <= 0 || h <= 0) return;
+      svg.appendChild(mk("rect", { x: a, y: top, width: w, height: h, rx: 14,
+        fill: "rgba(143,192,164,.07)", stroke: "rgba(143,192,164,.3)", "stroke-dasharray": "7 7" }));
+      zoneLabels.push([name, a + 12, top + 28]);
+    });
+  }
+
+  /* gridlines and ticks */
+  const ticks = (lo, hi) => {
+    const step = Math.pow(10, Math.floor(Math.log10((hi - lo) / 4)));
+    const mult = [1, 2, 2.5, 5, 10].find(m => (hi - lo) / (step * m) <= 5) || 10;
+    const s2 = step * mult;
+    const out = [];
+    for (let v = Math.ceil(lo / s2) * s2; v <= hi; v += s2) out.push(+v.toFixed(6));
+    return out;
+  };
+  ticks(xs[0], xs[1]).forEach(v => {
+    svg.appendChild(mk("line", { x1: sx(v), y1: PAD, x2: sx(v), y2: H - PAD, stroke: "#2b2016", "stroke-width": 2 }));
+    const t = mk("text", { x: sx(v), y: H - 8, fill: "#7d6c54", "font-size": 22, "text-anchor": "middle" });
+    t.textContent = v; svg.appendChild(t);
+  });
+  ticks(ys[0], ys[1]).forEach(v => {
+    svg.appendChild(mk("line", { x1: PAD, y1: sy(v), x2: W - PAD, y2: sy(v), stroke: "#2b2016", "stroke-width": 2 }));
+    const t = mk("text", { x: 6, y: sy(v) - 6, fill: "#7d6c54", "font-size": 22 });
+    t.textContent = v; svg.appendChild(t);
+  });
+
+  /* the beers */
+  const maxN = pts.reduce((m, p) => Math.max(m, p.e.n), 1);
+  pts.sort((a, b2) => b2.e.n - a.e.n);
+  pts.forEach(p => {
+    const r = 9 + 15 * Math.sqrt(p.e.n / maxN);
+    const fill = p.e.b.srm != null ? srmCol(p.e.b.srm) : "#c9a469";
+    const c = mk("circle", { cx: sx(p.x), cy: sy(p.y), r: r,
+      fill: p.est ? "none" : fill,
+      stroke: p.est ? fill : "rgba(239,227,203,.55)",
+      "stroke-width": p.est ? 3 : 1.5,
+      "stroke-dasharray": p.est ? "5 4" : "none" });
+    c.style.cursor = "pointer";
+    if (S.gSel === p.e.b.id){ c.setAttribute("stroke", "#efe3cb"); c.setAttribute("stroke-width", 4); c.setAttribute("stroke-dasharray", "none"); }
+    c.addEventListener("click", () => { S.gSel = p.e.b.id; render(); });
+    svg.appendChild(c);
+  });
+
+  /* tasting notes, placed where the beers carrying them sit */
+  if (S.gNotes){
+    const fl = {};
+    all.forEach(x => {
+      const e = rows.find(z => z.b.id === x.b.id);
+      if (!e) return;
+      const xv = xm.get(e), yv = ym.get(e);
+      if (xv == null || yv == null) return;
+      (x.c.flavour_tags || []).forEach(t => {
+        const f = fl[t] || (fl[t] = { n: 0, x: 0, y: 0 });
+        f.n++; f.x += xv; f.y += yv;
+      });
+    });
+    const placed = [];
+    Object.keys(fl).filter(k => fl[k].n >= 4)
+      .sort((a, b2) => fl[b2].n - fl[a].n)
+      .forEach(k => {
+        if (placed.length >= 10) return;
+        const f = fl[k], X = sx(f.x / f.n), Y = sy(f.y / f.n);
+        /* skip a note that would land on top of one already drawn */
+        if (placed.some(q => Math.abs(q[0] - X) < 240 && Math.abs(q[1] - Y) < 46)) return;
+        placed.push([X, Y]);
+        svg.appendChild(mk("circle", { cx: X, cy: Y, r: 5, fill: "#8fb4e8",
+          stroke: "#140f0a", "stroke-width": 2 }));
+        const t = mk("text", { x: X + 10, y: Y + 9, fill: "#b9d2f5", "font-size": 25,
+          stroke: "#140f0a", "stroke-width": 5, "paint-order": "stroke" });
+        t.textContent = k;
+        svg.appendChild(t);
+      });
+  }
+
+  const zput = [];
+  zoneLabels.forEach(([name, x, y]) => {
+    while (zput.some(q => Math.abs(q[0] - x) < 300 && Math.abs(q[1] - y) < 30)) y += 30;
+    zput.push([x, y]);
+    const t = mk("text", { x: x, y: y, fill: "#9fd0ba", "font-size": 23,
+      stroke: "#140f0a", "stroke-width": 5, "paint-order": "stroke" });
+    t.textContent = name;
+    svg.appendChild(t);
+  });
+
+  root.appendChild(el("div", "gd-up", ym.label + " — " +
+    (ym.flip ? ym.lo.toLowerCase() + " at the top, " + ym.hi.toLowerCase() + " at the bottom"
+             : ym.hi.toLowerCase() + " at the top, " + ym.lo.toLowerCase() + " at the bottom")));
+  const wrap = el("div", "gd-wrap");
+  wrap.appendChild(svg);
+  root.appendChild(wrap);
+
+  const ax = el("div", "gd-ax");
+  ax.appendChild(el("span", null, "← " + xm.lo));
+  ax.appendChild(el("span", null, xm.label + (xm.unit ? " (" + xm.unit + ")" : "")));
+  ax.appendChild(el("span", null, xm.hi + " →"));
+  root.appendChild(ax);
+
+  /* what you tapped */
+  const cap = el("div", "gd-cap");
+  const sel = S.gSel && pts.find(p => p.e.b.id === S.gSel);
+  if (!sel){
+    cap.appendChild(el("div", "s", "Tap any dot for the beer behind it."));
+  } else {
+    const b = sel.e.b;
+    cap.appendChild(el("div", "n", b.name));
+    const bits = [b.brewery_name, b.style].filter(Boolean);
+    const fx = xm.fmt ? xm.fmt(sel.x) : sel.x + (xm.unit ? " " + xm.unit : "");
+    const fy = ym.fmt ? ym.fmt(sel.y) : sel.y + (ym.unit ? " " + ym.unit : "");
+    bits.push(xm.label.toLowerCase() + " " + fx, ym.label.toLowerCase() + " " + fy);
+    bits.push(plural(sel.e.n, "check-in", "check-ins"));
+    if (sel.e.avg != null) bits.push(sel.e.avg.toFixed(2) + " average");
+    cap.appendChild(el("div", "s", bits.join(" · ")));
+    if (sel.est) cap.appendChild(el("div", "s", "Hollow, because at least one of those is estimated from the style."));
+    cap.appendChild(btn("quiet", "Open this beer", () => { if (window.goBeer) goBeer(b.id, "stats"); }));
+  }
+  root.appendChild(cap);
+
+  const key = el("div", "gd-key");
+  key.innerHTML = "<b>Bigger dot</b> means more check-ins · <b>dot colour</b> is the beer's own colour · " +
+    "<b>hollow dot</b> means the value was estimated from the style." +
+    (S.gx === "dist" || S.gy === "dist" ? " Distance is measured from " + homePoint().name + "." : "");
+  root.appendChild(key);
+
+  if (missing){
+    const m = el("div", "gd-miss");
+    m.textContent = missing + (missing === 1 ? " beer is" : " beers are") +
+      " missing one of those two and cannot be placed. Fill in the gaps from the menu to add them.";
+    root.appendChild(m);
+  }
+}
+
 /* ---------- entry point ---------- */
 function render(){
   const root = $("stBody"); if (!root) return;
@@ -777,7 +1113,8 @@ function render(){
   root.innerHTML = "";
   const all = prep();
   if (!all.length){ root.appendChild(el("div", "empty", "Statistics will appear once you have some check-ins.")); return; }
-  if (S.tab === "tags") tagsTab(root, all);
+  if (S.tab === "grid") gridTab(root, all);
+  else if (S.tab === "tags") tagsTab(root, all);
   else if (S.tab === "flavour") flavTab(root, all);
   else if (S.tab === "top") topTab(root, all);
   else if (S.tab === "year") yearTab(root, all);
