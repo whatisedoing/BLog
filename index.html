@@ -103,6 +103,28 @@ body{background-image:
   linear-gradient(165deg,#271c14 0%,#1a120d 48%,#110c08 100%);
   background-attachment:fixed;background-repeat:no-repeat;background-size:cover;
   padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
+/* ---------- log sub-tabs and places ---------- */
+#logTabs{margin:0 0 14px}
+.plRow{display:flex;justify-content:space-between;gap:10px;align-items:baseline;
+  border-top:1px solid rgba(74,56,38,.7);padding:10px 0;cursor:pointer}
+.plRow:first-child{border-top:none}
+.plRow .n{font-size:1rem}
+.plRow .w{color:var(--muted);font-size:.8rem;margin-top:2px}
+.plRow .r{text-align:right;white-space:nowrap;color:var(--muted);font-size:.82rem}
+.plRow .r b{color:var(--brass);font-weight:normal;font-size:1rem}
+.plHead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.plHead h2{margin-bottom:0}
+button.icon{width:38px;height:38px;flex:0 0 auto;margin:0;padding:0;border-radius:50%;
+  background:none;border:1px solid var(--line);color:var(--brass);
+  display:flex;align-items:center;justify-content:center}
+button.icon svg{width:19px;height:19px;fill:currentColor}
+.plNums{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline}
+.plNums > div{white-space:nowrap}
+.plNums b{font-size:1.35rem;color:var(--parchment);font-weight:normal}
+.plNums span{font-size:.72rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+#plMergeHits .hit{padding:9px 0;border-top:1px solid rgba(74,56,38,.7);cursor:pointer}
+#plMergeHits .hit:first-child{border-top:none}
+#plMergeNote{color:#d98b8b;margin-top:8px}
 /* ---------- fill in the gaps ---------- */
 #fillBar{height:7px;border-radius:4px;background:#3a2b1e;overflow:hidden;margin:14px 0 8px}
 #fillBar i{display:block;height:100%;background:linear-gradient(90deg,#8a6a2f,var(--brass));width:0;transition:width .4s}
@@ -769,7 +791,7 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
   <section id="home" class="hidden">
     <div class="sign">
       <div class="frame"><div class="panel"><svg viewBox="0 0 44 62" fill="none" stroke="#f1e2c4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20h22l-2.6 36.5A4.6 4.6 0 0 1 25.8 61h-7.6a4.6 4.6 0 0 1-4.6-4.5z"/><path d="M11 20c-1.8-1.6-1.6-4.6.6-5.8-.7-3.4 2.6-6.2 5.8-5 1.4-3.4 6.2-3.6 7.8-.3 3-1.6 6.6.8 6.4 4.2 2.4.9 3 4.2 1.4 6.9"/><path d="M18 28v24M26 28v24" stroke-width="2.2" opacity=".55"/></svg><div class="wm">Beer<em>Log</em></div></div></div>
-      <div class="cap">Winnipeg &middot; est. 2026 &middot; <span id="verTag">v1.14</span></div>
+      <div class="cap">Winnipeg &middot; est. 2026 &middot; <span id="verTag">v2.0</span></div>
     </div>
     <div class="ledger">
       <div class="lg"><b id="hCk">&ndash;</b><span>Check-ins</span></div>
@@ -799,6 +821,20 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
   </section>
 
   <main id="app" class="hidden">
+    <div id="logTabs" class="tabs">
+      <button class="tab quiet on" type="button" data-lg="beers">Beers</button>
+      <button class="tab quiet" type="button" data-lg="brewery">Breweries</button>
+      <button class="tab quiet" type="button" data-lg="venue">Venues</button>
+    </div>
+    <div id="logPlaces" class="hidden">
+      <div class="lsearch">
+        <input id="plSearch" type="search" autocomplete="off" placeholder="Search">
+      </div>
+      <div id="plSort" class="chips"></div>
+      <div id="plSum" class="meta"></div>
+      <section class="card" id="plList"></section>
+    </div>
+    <div id="logBeers">
     <div class="lsearch">
       <input id="logSearch" type="search" autocomplete="off" placeholder="Search beers, breweries, venues, notes, dates">
       <div id="logHint" class="meta">Try a brewery, a flavour, a venue, a year, or a month like "Nov 2025".</div>
@@ -817,7 +853,34 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
       <h2>Your beers</h2>
       <section class="card" id="beerList"></section>
     </div>
+    </div>
   </main>
+
+  <section id="place" class="hidden">
+    <button id="plBack" class="quiet">Back</button>
+    <div class="plHead">
+      <h2 id="plName" style="margin-top:14px"></h2>
+      <button id="plEditBtn" class="icon" type="button" aria-label="Edit this place"></button>
+    </div>
+    <div id="plWhere" class="meta"></div>
+    <section class="card">
+      <div id="plNums" class="plNums"></div>
+      <div id="plTop" class="meta" style="margin-top:8px"></div>
+    </section>
+    <section id="plEdit" class="card hidden" style="margin-top:14px">
+      <div id="plFields"></div>
+      <div class="btnrow"><button id="plSave">Save changes</button><button id="plCancel" class="quiet">Cancel</button></div>
+      <div class="btnrow" style="margin-top:8px"><button id="plPinBtn" class="quiet">Set the pin on a map</button></div>
+      <div class="sep"></div>
+      <label for="plMerge">Combine with another</label>
+      <input id="plMerge" type="search" autocomplete="off" placeholder="Type the one to merge into">
+      <div id="plMergeHits" class="card hidden" style="margin-top:6px"></div>
+      <div id="plMergeNote" class="meta">Every check-in here moves across and this one disappears. It cannot be undone.</div>
+      <div id="plMsg" class="msg"></div>
+    </section>
+    <h2>Check-ins here</h2>
+    <section class="card" id="plCk"></section>
+  </section>
 
   <section id="detail" class="hidden">
     <button id="backBtn" class="quiet">Back</button>
@@ -1262,6 +1325,7 @@ const ICON = {
   mdiCompass: "M14.19,14.19L6,18L9.81,9.81L18,6M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,10.9A1.1,1.1 0 0,0 10.9,12A1.1,1.1 0 0,0 12,13.1A1.1,1.1 0 0,0 13.1,12A1.1,1.1 0 0,0 12,10.9Z",
   mdiFactory: "M4,18V20H8V18H4M4,14V16H14V14H4M10,18V20H14V18H10M16,14V16H20V14H16M16,18V20H20V18H16M2,22V8L7,12V8L12,12V8L17,12L18,2H21L22,12V22H2Z",
   mdiEarth: "M17.9,17.39C17.64,16.59 16.89,16 16,16H15V13A1,1 0 0,0 14,12H8V10H10A1,1 0 0,0 11,9V7H13A2,2 0 0,0 15,5V4.59C17.93,5.77 20,8.64 20,12C20,14.08 19.2,15.97 17.9,17.39M11,19.93C7.05,19.44 4,16.08 4,12C4,11.38 4.08,10.78 4.21,10.21L9,15V16A2,2 0 0,0 11,18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z",
+  mdiPencil: "M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z",
   mdiMapOutline: "M15,19L9,16.89V5L15,7.11M20.5,3C20.44,3 20.39,3 20.34,3L15,5.1L9,3L3.36,4.9C3.15,4.97 3,5.15 3,5.38V20.5A0.5,0.5 0 0,0 3.5,21C3.55,21 3.61,21 3.66,20.97L9,18.9L15,21L20.64,19.1C20.85,19 21,18.85 21,18.62V3.5A0.5,0.5 0 0,0 20.5,3Z",
   mdiFitToScreen: "M3,3H9V5H5V9H3V3M15,3H21V9H19V5H15V3M3,15H5V19H9V21H3V15M19,15H21V21H15V19H19V15Z",
   mdiCrosshairsGps: "M12,8A4,4 0 0,0 8,12A4,4 0 0,0 12,16A4,4 0 0,0 16,12A4,4 0 0,0 12,8M3.05,13H1V11H3.05C3.5,6.83 6.83,3.5 11,3.05V1H13V3.05C17.17,3.5 20.5,6.83 20.95,11H23V13H20.95C20.5,17.17 17.17,20.5 13,20.95V23H11V20.95C6.83,20.5 3.5,17.17 3.05,13M12,5A7,7 0 0,0 5,12A7,7 0 0,0 12,19A7,7 0 0,0 19,12A7,7 0 0,0 12,5Z",
@@ -1604,7 +1668,7 @@ function renderBadges(){
 let currentView = "home";
 function setView(v){
   currentView = v;
-  ["home", "app", "detail", "badges", "stats", "search", "ci", "map", "fill"].forEach(id => $(id).classList.toggle("hidden", id !== v));
+  ["home", "app", "detail", "badges", "stats", "search", "ci", "map", "fill", "place"].forEach(id => $(id).classList.toggle("hidden", id !== v));
   $("nav").classList.toggle("hidden", v === "search");
   document.body.classList.toggle("onsearch", v === "search");
   document.body.classList.toggle("onhome", v === "home");
@@ -1616,6 +1680,7 @@ function setView(v){
   if (v === "home") renderHome();
   if (v === "map") renderMap();
   if (v === "fill") renderFill();
+  if (v === "place") renderPlace();
   if (v === "search") renderSearch();
 }
 
@@ -2662,6 +2727,7 @@ function applyState(st){
   if (st.view === "stats" && window.statsApply) window.statsApply(st);
   if (st.view === currentView && st.view !== "detail") return;
   if (st.view === "detail" && st.beer){ openBeer(st.beer, st.from || "app"); return; }
+  if (st.view === "place" && st.pkind){ placeKey = { kind: st.pkind, name: st.pname }; setView("place"); window.scrollTo(0, 0); return; }
   if (st.view === "app"){ showApp(); return; }
   if (st.view === "ci"){ setView("ci"); return; }
   if (st.view === "home"){ showHome(); return; }
@@ -2679,7 +2745,7 @@ function show(session){
   const was = signedIn; signedIn = !!session; currentUserId = session && session.user ? session.user.id : null;
   $("login").classList.toggle("hidden", signedIn);
   $("menuBtn").classList.toggle("hidden", !signedIn);
-  if (!signedIn){ ["home", "app", "detail", "badges", "stats", "search", "ci", "map", "fill", "nav", "menu", "scrim"].forEach(id => $(id).classList.add("hidden"));
+  if (!signedIn){ ["home", "app", "detail", "badges", "stats", "search", "ci", "map", "fill", "place", "nav", "menu", "scrim"].forEach(id => $(id).classList.add("hidden"));
     document.body.classList.remove("onhome"); currentBeerId = null; return; }
   if (!was){ try { history.replaceState({ view: "home" }, ""); } catch (e) {} showHome(); }
 }
@@ -3123,7 +3189,8 @@ $("scopeTabs").addEventListener("click", e => {
 $("nav").addEventListener("click", e => {
   const t = e.target.closest(".tab"); if (!t) return;
   const v = t.dataset.view;
-  if (v === "app") goApp(); else if (v === "home") goHome(); else goView(v);
+  if (v === "app"){ if (typeof setLogTab === "function") setLogTab("beers"); goApp(); }
+  else if (v === "home") goHome(); else goView(v);
 });
 
 /* ---------- map tab ---------- */
@@ -3742,13 +3809,368 @@ async function savePin(){
     pinTarget.country, pinTarget.kind, pinTarget.osm_id);
   closePin();
   mapFitted = false;
-  renderFill();
+  if (currentView === "place") renderPlace();
+  else renderFill();
 }
 
 document.querySelectorAll("#fillTabs .tab").forEach(t => t.addEventListener("click", () => {
   fillTab = t.dataset.fl; fillOpen = null; renderFill();
 }));
 $("fillBtn").addEventListener("click", () => { back(); setTimeout(() => goView("fill"), 60); });
+
+/* ---------- Log sub-tabs: beers, breweries, venues ---------- */
+let logTab = "beers", plSort = "n", plQ = "", plN = 40, plTimer = null;
+let placeKey = null, plEditing = false, plMergeTarget = null;
+
+/* the same place can be stored under several spellings; a write must cover them all */
+function rawNames(kind, name){
+  const k = lcv(name), out = new Set();
+  if (kind === "brewery") beers.forEach(b => { if (lcv(b.brewery_name) === k) out.add(b.brewery_name); });
+  else allCk.forEach(c => { if (lcv(c.venue_name) === k) out.add(c.venue_name); });
+  return [...out];
+}
+function venueRowFor(name){
+  const k = lcv(name);
+  return venueRows.find(v => lcv(v.name) === k) || null;
+}
+
+/* every brewery or venue you have used, with its totals */
+function placeIndex(kind){
+  const out = new Map();
+  function slot(name, city, region, country){
+    const k = lcv(name);
+    if (!k) return null;
+    let p = out.get(k);
+    if (!p){
+      p = { name: name.trim(), city: city || "", region: region || "", country: country || "",
+        n: 0, sum: 0, rated: 0, beers: new Set(), last: null, first: null, top: null };
+      out.set(k, p);
+    }
+    if (!p.city && city) p.city = city;
+    if (!p.region && region) p.region = region;
+    if (!p.country && country) p.country = country;
+    return p;
+  }
+  const byId = {}; beers.forEach(b => byId[b.id] = b);
+  allCk.forEach(c => {
+    const b = byId[c.beer_id];
+    const p = kind === "brewery"
+      ? (b && b.brewery_name ? slot(b.brewery_name, b.brewery_city, b.brewery_region, b.brewery_country) : null)
+      : (c.venue_name ? slot(c.venue_name, c.venue_city) : null);
+    if (!p) return;
+    p.n++;
+    if (b) p.beers.add(b.id);
+    const r = c.rating == null ? null : parseFloat(c.rating);
+    if (r != null && !isNaN(r)){
+      p.sum += r; p.rated++;
+      if (!p.top || r > p.top.r) p.top = { r: r, beer: b };
+    }
+    if (!p.last || c.checked_in_at > p.last) p.last = c.checked_in_at;
+    if (!p.first || c.checked_in_at < p.first) p.first = c.checked_in_at;
+  });
+  /* a brewery you have in the index but never drunk still deserves a row */
+  if (kind === "brewery"){
+    beers.forEach(b => { if (b.brewery_name) slot(b.brewery_name, b.brewery_city, b.brewery_region, b.brewery_country); });
+  }
+  return [...out.values()].map(p => {
+    p.avg = p.rated ? p.sum / p.rated : null;
+    p.nBeers = p.beers.size;
+    const v = venueRowFor(p.name);
+    p.pin = v && v.lat != null ? (v.approx ? "approx" : "exact") : "none";
+    p.row = v;
+    return p;
+  });
+}
+
+function setLogTab(t){
+  logTab = t;
+  document.querySelectorAll("#logTabs .tab").forEach(b => b.classList.toggle("on", b.dataset.lg === t));
+  $("logBeers").classList.toggle("hidden", t !== "beers");
+  $("logPlaces").classList.toggle("hidden", t === "beers");
+  if (t !== "beers"){ plN = 40; renderPlaces(); }
+}
+
+function renderPlaces(){
+  const kind = logTab;
+  $("plSearch").placeholder = kind === "brewery" ? "Search breweries" : "Search venues";
+  const sortBox = $("plSort"); sortBox.innerHTML = "";
+  [["n", "Most visited"], ["rating", "Highest rated"], ["recent", "Most recent"], ["name", "By name"]]
+    .forEach(o => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip" + (plSort === o[0] ? " on" : ""); b.textContent = o[1];
+      b.addEventListener("click", () => { plSort = o[0]; plN = 40; renderPlaces(); });
+      sortBox.appendChild(b);
+    });
+  let list = placeIndex(kind);
+  const q = lcv(plQ);
+  if (q) list = list.filter(p => lcv(p.name).indexOf(q) >= 0 || lcv(p.city).indexOf(q) >= 0);
+  list.sort(plSort === "rating" ? (a, b) => (b.avg == null ? -1 : b.avg) - (a.avg == null ? -1 : a.avg) || b.n - a.n
+    : plSort === "recent" ? (a, b) => (b.last || "").localeCompare(a.last || "")
+    : plSort === "name" ? (a, b) => a.name.localeCompare(b.name)
+    : (a, b) => b.n - a.n || a.name.localeCompare(b.name));
+
+  const noPin = list.filter(p => p.pin !== "exact").length;
+  $("plSum").textContent = list.length + (kind === "brewery"
+    ? (list.length === 1 ? " brewery" : " breweries") : (list.length === 1 ? " venue" : " venues")) +
+    (noPin ? " · " + noPin + " without an exact pin" : "");
+
+  const box = $("plList"); box.innerHTML = "";
+  if (!list.length){
+    box.appendChild(div("empty", q ? "Nothing matches “" + plQ + "”."
+      : "Nothing here yet."));
+    return;
+  }
+  list.slice(0, plN).forEach(p => {
+    const row = div("plRow");
+    const left = div("");
+    left.appendChild(div("n", p.name));
+    left.appendChild(div("w", [p.city, p.region,
+      p.pin === "exact" ? null : (p.pin === "approx" ? "city centre only" : "no pin")]
+      .filter(Boolean).join(" · ")));
+    const right = div("r");
+    right.innerHTML = "<b>" + (p.avg != null ? p.avg.toFixed(2) : "–") + "</b><br>" +
+      countText(p.n);
+    row.appendChild(left); row.appendChild(right);
+    row.addEventListener("click", () => goPlace(logTab, p.name));
+    box.appendChild(row);
+  });
+  if (list.length > plN){
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "quiet";
+    b.textContent = "Show more (" + Math.min(40, list.length - plN) + " more)";
+    b.addEventListener("click", () => { plN += 40; renderPlaces(); });
+    box.appendChild(b);
+  }
+}
+
+function goPlace(kind, name){
+  placeKey = { kind: kind, name: name };
+  plEditing = false; plMergeTarget = null;
+  pushState({ view: "place", pkind: kind, pname: name });
+  setView("place");
+  window.scrollTo(0, 0);
+}
+
+function renderPlace(){
+  if (!placeKey) return;
+  const kind = placeKey.kind;
+  const p = placeIndex(kind).find(x => lcv(x.name) === lcv(placeKey.name));
+  if (!p){ showApp(); return; }
+  placeKey.name = p.name;
+  $("plName").textContent = p.name;
+  $("plWhere").textContent = [kind === "brewery" ? "Brewery" : "Venue", p.city, p.region, p.country]
+    .filter(Boolean).join(" · ") +
+    (p.pin === "exact" ? "" : p.pin === "approx" ? " · pin on the city centre only" : " · not on the map yet");
+
+  const nums = $("plNums"); nums.innerHTML = "";
+  function num(v, l){ const d = div(""); d.innerHTML = "<b>" + v + "</b> <span>" + l + "</span>"; nums.appendChild(d); }
+  num(p.n, "check-ins");
+  num(p.nBeers, p.nBeers === 1 ? "beer" : "beers");
+  if (p.avg != null) num(p.avg.toFixed(2), "average");
+  $("plTop").textContent = p.top && p.top.beer
+    ? "Best here: " + p.top.beer.name + " at " + p.top.r.toFixed(2) +
+      (p.first ? " · first visit " + fmtDate(p.first) : "")
+    : (p.first ? "First visit " + fmtDate(p.first) : "");
+
+  $("plEdit").classList.toggle("hidden", !plEditing);
+  if (plEditing) buildPlaceEdit(p, kind);
+
+  /* the check-ins */
+  const byId = {}; beers.forEach(b => byId[b.id] = b);
+  const k = lcv(p.name);
+  const hits = allCk.filter(c => {
+    const b = byId[c.beer_id];
+    return kind === "brewery" ? (b && lcv(b.brewery_name) === k) : lcv(c.venue_name) === k;
+  }).sort((a, b) => (b.checked_in_at || "").localeCompare(a.checked_in_at || ""));
+  const box = $("plCk"); box.innerHTML = "";
+  if (!hits.length){ box.appendChild(div("empty", "No check-ins here yet.")); return; }
+  hits.slice(0, 60).forEach(c => {
+    const b = byId[c.beer_id] || {};
+    const row = div("entry hit lrow"), top = div("top");
+    top.appendChild(div("name", b.name || "Unknown beer"));
+    if (c.rating != null){
+      const r = div("st-r"); r.appendChild(starsEl(parseFloat(c.rating)));
+      r.appendChild(div("when", parseFloat(c.rating).toFixed(2)));
+      top.appendChild(r);
+    }
+    row.appendChild(top);
+    row.appendChild(div("sub", [kind === "brewery" ? b.style : b.brewery_name,
+      fmtDate(c.checked_in_at), c.serving_style].filter(Boolean).join(" · ")));
+    if (c.notes) row.appendChild(div("note", c.notes));
+    row.addEventListener("click", () => goBeer(c.beer_id, "place"));
+    box.appendChild(row);
+  });
+  if (hits.length > 60) box.appendChild(div("meta", "Showing the 60 most recent of " + hits.length + "."));
+}
+
+function buildPlaceEdit(p, kind){
+  const box = $("plFields"); box.innerHTML = "";
+  const fields = kind === "brewery"
+    ? [["Name", "pf_name", p.name], ["City", "pf_city", p.city], ["Province or state", "pf_region", p.region],
+       ["Country", "pf_country", p.country]]
+    : [["Name", "pf_name", p.name], ["City", "pf_city", p.city]];
+  fields.forEach(([lab, id, val]) => {
+    const l = document.createElement("label"); l.textContent = lab; l.setAttribute("for", id);
+    const i = document.createElement("input"); i.id = id; i.value = val || ""; i.autocomplete = "off";
+    box.appendChild(l); box.appendChild(i);
+  });
+  wireClears(box);
+  $("plMsg").textContent = ""; $("plMsg").className = "msg";
+  $("plMerge").value = ""; plMergeTarget = null;
+  if ($("plMerge")._clrToggle) $("plMerge")._clrToggle();
+  $("plMergeHits").classList.add("hidden");
+  $("plPinBtn").textContent = p.pin === "none" ? "Put this on the map" : "Move the pin";
+}
+
+/* renaming touches every check-in or beer that used the old name */
+async function savePlace(){
+  const kind = placeKey.kind, old = placeKey.name;
+  const msg = $("plMsg");
+  const name = $("pf_name").value.trim();
+  if (!name){ msg.textContent = "A name is needed."; msg.className = "msg err"; return; }
+  const city = $("pf_city").value.trim();
+  $("plSave").disabled = true; msg.textContent = "Saving…"; msg.className = "msg";
+  try {
+    if (kind === "brewery"){
+      const patch = { brewery_name: name, brewery_city: city || null,
+        brewery_region: $("pf_region").value.trim() || null,
+        brewery_country: $("pf_country").value.trim() || null };
+      const r = await db.from("beers").update(patch).in("brewery_name", rawNames(kind, old));
+      if (r.error) throw r.error;
+      beers.forEach(b => { if (lcv(b.brewery_name) === lcv(old)) Object.assign(b, patch); });
+    } else {
+      const patch = { venue_name: name, venue_city: city || null };
+      const r = await db.from("checkins").update(patch).in("venue_name", rawNames(kind, old));
+      if (r.error) throw r.error;
+      allCk.forEach(c => { if (lcv(c.venue_name) === lcv(old)) Object.assign(c, patch); });
+    }
+    const vr = venueRowFor(old);
+    if (vr && lcv(name) !== lcv(old)){
+      const r2 = await db.from("venues").update({ name: name, city: city || null }).eq("id", vr.id);
+      if (!r2.error){ vr.name = name; vr.city = city || null; }
+    }
+    placeKey.name = name;
+    plEditing = false;
+    mapFitted = false;
+    renderPlace();
+    renderPlaces();
+  } catch (e){
+    msg.textContent = "Could not save: " + (e.message || e);
+    msg.className = "msg err";
+  }
+  $("plSave").disabled = false;
+}
+
+function placeMergeSearch(){
+  const q = lcv($("plMerge").value);
+  const hits = $("plMergeHits");
+  hits.innerHTML = "";
+  if (q.length < 2){ hits.classList.add("hidden"); return; }
+  const list = placeIndex(placeKey.kind)
+    .filter(x => lcv(x.name) !== lcv(placeKey.name) && lcv(x.name).indexOf(q) >= 0)
+    .sort((a, b) => b.n - a.n).slice(0, 6);
+  if (!list.length){ hits.classList.add("hidden"); return; }
+  list.forEach(x => {
+    const d = div("hit");
+    d.appendChild(div("", x.name));
+    d.appendChild(div("meta", [x.city, countText(x.n)].filter(Boolean).join(" · ")));
+    d.addEventListener("click", () => {
+      plMergeTarget = x;
+      $("plMerge").value = x.name;
+      if ($("plMerge")._clrToggle) $("plMerge")._clrToggle();
+      hits.classList.add("hidden");
+      confirmMerge(x);
+    });
+    hits.appendChild(d);
+  });
+  hits.classList.remove("hidden");
+}
+
+function confirmMerge(target){
+  const msg = $("plMsg");
+  msg.innerHTML = "";
+  msg.className = "msg";
+  msg.appendChild(div("", "Move all " + countText(placeIndex(placeKey.kind)
+    .find(x => lcv(x.name) === lcv(placeKey.name)).n) + " from “" + placeKey.name +
+    "” into “" + target.name + "”?"));
+  const row = div("btnrow");
+  const go = document.createElement("button");
+  go.type = "button"; go.textContent = "Yes, combine them";
+  go.addEventListener("click", () => doMerge(target));
+  const no = document.createElement("button");
+  no.type = "button"; no.className = "quiet"; no.textContent = "Cancel";
+  no.addEventListener("click", () => { msg.textContent = ""; plMergeTarget = null; $("plMerge").value = ""; });
+  row.appendChild(go); row.appendChild(no);
+  msg.appendChild(row);
+}
+
+async function doMerge(target){
+  const kind = placeKey.kind, old = placeKey.name;
+  const msg = $("plMsg");
+  msg.textContent = "Combining…"; msg.className = "msg";
+  try {
+    if (kind === "brewery"){
+      const patch = { brewery_name: target.name, brewery_city: target.city || null,
+        brewery_region: target.region || null, brewery_country: target.country || null };
+      const r = await db.from("beers").update(patch).in("brewery_name", rawNames(kind, old));
+      if (r.error) throw r.error;
+      beers.forEach(b => { if (lcv(b.brewery_name) === lcv(old)) Object.assign(b, patch); });
+    } else {
+      const patch = { venue_name: target.name, venue_city: target.city || null };
+      const r = await db.from("checkins").update(patch).in("venue_name", rawNames(kind, old));
+      if (r.error) throw r.error;
+      allCk.forEach(c => { if (lcv(c.venue_name) === lcv(old)) Object.assign(c, patch); });
+    }
+    /* the leftover venues row has nothing pointing at it any more */
+    const vr = venueRowFor(old);
+    if (vr){
+      await db.from("venues").delete().eq("id", vr.id);
+      venueRows = venueRows.filter(v => v.id !== vr.id);
+      delete venueGeo[lcv(old)];
+    }
+    mapFitted = false;
+    placeKey = { kind: kind, name: target.name };
+    plEditing = false;
+    try { history.replaceState({ view: "place", pkind: kind, pname: target.name }, ""); } catch (e){}
+    renderPlace();
+    renderPlaces();
+  } catch (e){
+    msg.textContent = "Could not combine them: " + (e.message || e);
+    msg.className = "msg err";
+  }
+}
+
+/* put a place on the map, making it a saved venue first if it isn't one */
+async function placePin(){
+  const p = placeIndex(placeKey.kind).find(x => lcv(x.name) === lcv(placeKey.name));
+  if (!p) return;
+  let row = p.row;
+  if (!row){
+    $("plMsg").textContent = "Adding it…"; $("plMsg").className = "msg";
+    const r = await db.from("venues").insert({ name: p.name, city: p.city || null,
+      region: p.region || null, country: p.country || null, kind: placeKey.kind,
+      approx: false }).select().single();
+    if (r.error){ $("plMsg").textContent = "Could not add it: " + r.error.message; $("plMsg").className = "msg err"; return; }
+    row = r.data; venueRows.push(row);
+    $("plMsg").textContent = "";
+  }
+  openPin(row);
+}
+
+document.querySelectorAll("#logTabs .tab").forEach(t =>
+  t.addEventListener("click", () => setLogTab(t.dataset.lg)));
+$("plSearch").addEventListener("input", () => {
+  clearTimeout(plTimer);
+  plTimer = setTimeout(() => { plQ = $("plSearch").value.trim(); plN = 40; renderPlaces(); }, 120);
+});
+$("plBack").addEventListener("click", () => back());
+$("plEditBtn").innerHTML = svgIcon("mdiPencil");
+$("plEditBtn").addEventListener("click", () => { plEditing = !plEditing; renderPlace(); });
+$("plCancel").addEventListener("click", () => { plEditing = false; renderPlace(); });
+$("plSave").addEventListener("click", savePlace);
+$("plPinBtn").addEventListener("click", placePin);
+$("plMerge").addEventListener("input", () => { clearTimeout(plTimer); plTimer = setTimeout(placeMergeSearch, 140); });
+wireClears($("place"));
 
 db.auth.getSession().then(({ data }) => show(data.session));
 db.auth.onAuthStateChange((_evt, session) => show(session));
