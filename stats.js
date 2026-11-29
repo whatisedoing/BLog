@@ -19,7 +19,7 @@ const S = {
   yir: null, yirTop: 5,
   tagDim: "brewery", tagVal: null, tagSort: "rating", tagQ: "", tagListSort: "n", tagN: 30, ckN: 25,
   recN: 10, flavMin: 3,
-  gx: "ibu", gy: "srm", gScale: "abs", gNotes: false, gZones: true, gSel: null
+  gx: "ibu", gy: "srm", gScale: "abs", gZones: true, gSel: null, gZone: null, gZoom: null
 };
 
 /* ---------- tiny helpers ---------- */
@@ -838,11 +838,21 @@ function distOf(b){
   return Math.round(kmBetween(homePoint(), p));
 }
 
+/* A beer's bitterness or colour, falling back to the typical value for its style.
+   The second item says whether the number is an estimate rather than something you entered. */
+function beerVal(b, key){
+  if (b[key] != null && b[key] !== "" && !isNaN(+b[key]))
+    return [+b[key], (b.est_fields || []).indexOf(key) >= 0];
+  const g = (typeof guessFor === "function") ? guessFor(b) : null;
+  if (g && g[key] != null) return [+g[key], true];
+  return [null, false];
+}
+
 const GM = {
   ibu: { label: "Bitterness", unit: "IBU", abs: [0, 100], lo: "Smooth", hi: "Bitter",
-    get: e => e.b.ibu != null ? +e.b.ibu : null, est: e => (e.b.est_fields || []).indexOf("ibu") >= 0 },
+    get: e => beerVal(e.b, "ibu")[0], est: e => beerVal(e.b, "ibu")[1] },
   srm: { label: "Colour", unit: "", abs: [1, 40], lo: "Pale", hi: "Dark", flip: true,
-    get: e => e.b.srm != null ? +e.b.srm : null, est: e => (e.b.est_fields || []).indexOf("srm") >= 0,
+    get: e => beerVal(e.b, "srm")[0], est: e => beerVal(e.b, "srm")[1],
     fmt: v => srmWord(v) + " (" + Math.round(v) + " of 40)" },
   abv: { label: "Strength", unit: "% ABV", abs: [0, 12], lo: "Light", hi: "Strong",
     get: e => e.b.abv != null ? +e.b.abv : null },
@@ -855,14 +865,14 @@ const GM = {
 };
 const GM_ORDER = ["ibu", "srm", "abv", "rating", "count", "dist"];
 
-/* rough homes of the big style families, for the hints overlay (x = IBU, y = colour) */
+/* rough homes of the big style families (x = IBU, y = colour), and something to try if empty */
 const STYLE_ZONES = [
-  ["Pale lager & pilsner", 6, 42, 2, 7],
-  ["Wheat & blonde", 6, 26, 3, 8],
-  ["Sours", 2, 16, 3, 12],
-  ["Pale ale & IPA", 30, 78, 5, 11],
-  ["Amber & brown", 16, 42, 12, 23],
-  ["Stout & porter", 24, 62, 28, 40]
+  ["Pale lager & pilsner", 6, 42, 2, 7, "a Czech-style pilsner"],
+  ["Wheat & blonde", 6, 26, 3, 8, "a hefeweizen or a witbier"],
+  ["Sours", 2, 16, 3, 12, "a gose or a fruited kettle sour"],
+  ["Pale ale & IPA", 30, 78, 5, 11, "a west coast IPA"],
+  ["Amber & brown", 16, 42, 12, 23, "an amber ale or a nut brown"],
+  ["Stout & porter", 24, 62, 28, 40, "an oatmeal stout or a porter"]
 ];
 
 function gridBeers(all){
@@ -881,14 +891,15 @@ function gridBeers(all){
 function gridTab(root, all){
   gridCss();
   const xm = GM[S.gx], ym = GM[S.gy];
+  const zonesFit = S.gx === "ibu" && S.gy === "srm";
   root.appendChild(el("div", "st-sub", "Every beer you have logged, placed by two measurements. " +
-    "Tap a dot to see which beer it is."));
+    "Tap a dot for the beer behind it, and pinch or drag to move around."));
 
   /* axis pickers */
   const pick = el("div", "gd-pick");
   [["Across", "gx"], ["Up and down", "gy"]].forEach(([lab, key]) => {
     const cell = el("div");
-    const l = el("label", null, lab); cell.appendChild(l);
+    cell.appendChild(el("label", null, lab));
     const sel = el("select");
     GM_ORDER.forEach(k => {
       const o = el("option", null, GM[k].label + (GM[k].unit ? " (" + GM[k].unit + ")" : ""));
@@ -896,11 +907,9 @@ function gridTab(root, all){
       sel.appendChild(o);
     });
     sel.addEventListener("change", () => {
-      if (sel.value === S[key === "gx" ? "gy" : "gx"]){
-        /* don't let both axes show the same thing */
-        S[key === "gx" ? "gy" : "gx"] = S[key];
-      }
-      S[key] = sel.value; S.gSel = null; render();
+      const other = key === "gx" ? "gy" : "gx";
+      if (sel.value === S[other]) S[other] = S[key];   /* swap rather than double up */
+      S[key] = sel.value; S.gSel = null; S.gZone = null; S.gZoom = null; render();
     });
     cell.appendChild(sel); pick.appendChild(cell);
   });
@@ -908,12 +917,12 @@ function gridTab(root, all){
 
   /* toggles */
   const chips = el("div", "gd-chips");
-  function chip(text, on, fn){ const b = btn("gd-chip" + (on ? " on" : ""), text, fn); chips.appendChild(b); }
+  function chip(text, on, fn){ chips.appendChild(btn("gd-chip" + (on ? " on" : ""), text, fn)); }
   chip(S.gScale === "abs" ? "Full scale" : "Zoomed to your beers", true,
-    () => { S.gScale = S.gScale === "abs" ? "rel" : "abs"; render(); });
-  chip("Tasting notes", S.gNotes, () => { S.gNotes = !S.gNotes; render(); });
-  const zonesFit = S.gx === "ibu" && S.gy === "srm";
-  if (zonesFit) chip("Style regions", S.gZones, () => { S.gZones = !S.gZones; render(); });
+    () => { S.gScale = S.gScale === "abs" ? "rel" : "abs"; S.gZoom = null; render(); });
+  if (zonesFit) chip("Style regions", S.gZones,
+    () => { S.gZones = !S.gZones; S.gZone = null; render(); });
+  if (S.gZoom) chip("Reset zoom", false, () => { S.gZoom = null; render(); });
   root.appendChild(chips);
 
   /* the data */
@@ -923,7 +932,7 @@ function gridTab(root, all){
   rows.forEach(e => {
     const x = xm.get(e), y = ym.get(e);
     if (x == null || y == null || isNaN(x) || isNaN(y)){ missing++; return; }
-    pts.push({ e: e, x: x, y: y, est: (xm.est && xm.est(e)) || (ym.est && ym.est(e)) });
+    pts.push({ e: e, x: x, y: y, est: !!((xm.est && xm.est(e)) || (ym.est && ym.est(e))) });
   });
   if (!pts.length){
     root.appendChild(el("div", "empty", "No beer has both of those recorded yet. " +
@@ -938,7 +947,8 @@ function gridTab(root, all){
     const pad = (hi - lo) * 0.08;
     return [lo - pad, hi + pad];
   }
-  const xs = span(xm, pts.map(p => p.x)), ys = span(ym, pts.map(p => p.y));
+  let xs = span(xm, pts.map(p => p.x)), ys = span(ym, pts.map(p => p.y));
+  if (S.gZoom){ xs = [S.gZoom[0], S.gZoom[1]]; ys = [S.gZoom[2], S.gZoom[3]]; }
 
   /* draw */
   const W = 1000, H = 1000, PAD = 34;
@@ -946,6 +956,11 @@ function gridTab(root, all){
   const sy = v => {
     const t = (v - ys[0]) / (ys[1] - ys[0]);
     return ym.flip ? PAD + t * (H - PAD * 2) : H - PAD - t * (H - PAD * 2);
+  };
+  const ix = u => xs[0] + (u - PAD) / (W - PAD * 2) * (xs[1] - xs[0]);
+  const iy = u => {
+    const t = (u - PAD) / (H - PAD * 2);
+    return ys[0] + (ym.flip ? t : 1 - t) * (ys[1] - ys[0]);
   };
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg");
@@ -958,39 +973,68 @@ function gridTab(root, all){
     Object.keys(attrs).forEach(k => n.setAttribute(k, attrs[k]));
     return n;
   }
+  const g = document.createElementNS(NS, "g");
+  svg.appendChild(g);
 
-  /* style regions sit behind everything */
+  /* which beers sit in each style region */
+  const zoneStats = {};
+  if (zonesFit){
+    STYLE_ZONES.forEach(z => { zoneStats[z[0]] = { n: 0, sum: 0, rated: 0, best: null }; });
+    pts.forEach(p => {
+      STYLE_ZONES.forEach(z => {
+        if (p.x >= z[1] && p.x <= z[2] && p.y >= z[3] && p.y <= z[4]){
+          const t = zoneStats[z[0]];
+          t.n += p.e.n;
+          if (p.e.avg != null){
+            t.sum += p.e.avg * p.e.n; t.rated += p.e.n;
+            if (!t.best || p.e.avg > t.best.avg) t.best = p.e;
+          }
+        }
+      });
+    });
+  }
+
   const zoneLabels = [];
   if (zonesFit && S.gZones){
-    STYLE_ZONES.forEach(([name, x1, x2, y1, y2]) => {
-      const a = sx(Math.max(x1, xs[0])), b2 = sx(Math.min(x2, xs[1]));
-      const c = sy(Math.max(y1, ys[0])), d = sy(Math.min(y2, ys[1]));
-      const top = Math.min(c, d), h = Math.abs(d - c), w = b2 - a;
-      if (w <= 0 || h <= 0) return;
-      svg.appendChild(mk("rect", { x: a, y: top, width: w, height: h, rx: 14,
-        fill: "rgba(143,192,164,.07)", stroke: "rgba(143,192,164,.3)", "stroke-dasharray": "7 7" }));
-      zoneLabels.push([name, a + 12, top + 28]);
+    STYLE_ZONES.forEach(z => {
+      const [name, x1, x2, y1, y2] = z;
+      const a = sx(Math.max(x1, Math.min(xs[0], xs[1]))), b2 = sx(Math.min(x2, Math.max(xs[0], xs[1])));
+      const c = sy(y1), d = sy(y2);
+      const left = Math.max(sx(x1), PAD), right = Math.min(sx(x2), W - PAD);
+      const top = Math.max(Math.min(c, d), PAD), bot = Math.min(Math.max(c, d), H - PAD);
+      const w = right - left, h = bot - top;
+      if (w <= 2 || h <= 2) return;
+      const t = zoneStats[name], empty = !t.n, on = S.gZone === name;
+      const r = mk("rect", { x: left, y: top, width: w, height: h, rx: 14,
+        fill: on ? "rgba(209,160,73,.14)" : (empty ? "rgba(155,135,104,.05)" : "rgba(143,192,164,.08)"),
+        stroke: on ? "rgba(209,160,73,.85)" : (empty ? "rgba(155,135,104,.45)" : "rgba(143,192,164,.35)"),
+        "stroke-width": on ? 3 : 2,
+        "stroke-dasharray": empty ? "4 9" : "7 7" });
+      r.style.cursor = "pointer";
+      r.addEventListener("click", ev => { ev.stopPropagation(); S.gZone = on ? null : name; S.gSel = null; render(); });
+      g.appendChild(r);
+      zoneLabels.push([name + (empty ? "  ·  nothing yet" : ""), left + 12, top + 28, empty, name]);
     });
   }
 
   /* gridlines and ticks */
   const ticks = (lo, hi) => {
-    const step = Math.pow(10, Math.floor(Math.log10((hi - lo) / 4)));
-    const mult = [1, 2, 2.5, 5, 10].find(m => (hi - lo) / (step * m) <= 5) || 10;
+    const step = Math.pow(10, Math.floor(Math.log10(Math.abs(hi - lo) / 4 || 1)));
+    const mult = [1, 2, 2.5, 5, 10].find(m => Math.abs(hi - lo) / (step * m) <= 5) || 10;
     const s2 = step * mult;
     const out = [];
     for (let v = Math.ceil(lo / s2) * s2; v <= hi; v += s2) out.push(+v.toFixed(6));
     return out;
   };
   ticks(xs[0], xs[1]).forEach(v => {
-    svg.appendChild(mk("line", { x1: sx(v), y1: PAD, x2: sx(v), y2: H - PAD, stroke: "#2b2016", "stroke-width": 2 }));
+    g.appendChild(mk("line", { x1: sx(v), y1: PAD, x2: sx(v), y2: H - PAD, stroke: "#2b2016", "stroke-width": 2 }));
     const t = mk("text", { x: sx(v), y: H - 8, fill: "#7d6c54", "font-size": 22, "text-anchor": "middle" });
-    t.textContent = v; svg.appendChild(t);
+    t.textContent = v; g.appendChild(t);
   });
-  ticks(ys[0], ys[1]).forEach(v => {
-    svg.appendChild(mk("line", { x1: PAD, y1: sy(v), x2: W - PAD, y2: sy(v), stroke: "#2b2016", "stroke-width": 2 }));
+  ticks(Math.min(ys[0], ys[1]), Math.max(ys[0], ys[1])).forEach(v => {
+    g.appendChild(mk("line", { x1: PAD, y1: sy(v), x2: W - PAD, y2: sy(v), stroke: "#2b2016", "stroke-width": 2 }));
     const t = mk("text", { x: 6, y: sy(v) - 6, fill: "#7d6c54", "font-size": 22 });
-    t.textContent = v; svg.appendChild(t);
+    t.textContent = v; g.appendChild(t);
   });
 
   /* the beers */
@@ -998,57 +1042,31 @@ function gridTab(root, all){
   pts.sort((a, b2) => b2.e.n - a.e.n);
   pts.forEach(p => {
     const r = 9 + 15 * Math.sqrt(p.e.n / maxN);
-    const fill = p.e.b.srm != null ? srmCol(p.e.b.srm) : "#c9a469";
+    const fill = beerVal(p.e.b, "srm")[0] != null ? srmCol(beerVal(p.e.b, "srm")[0]) : "#c9a469";
     const c = mk("circle", { cx: sx(p.x), cy: sy(p.y), r: r,
       fill: p.est ? "none" : fill,
       stroke: p.est ? fill : "rgba(239,227,203,.55)",
       "stroke-width": p.est ? 3 : 1.5,
-      "stroke-dasharray": p.est ? "5 4" : "none" });
+      "stroke-dasharray": p.est ? "5 4" : "none",
+      "vector-effect": "non-scaling-stroke" });
     c.style.cursor = "pointer";
-    if (S.gSel === p.e.b.id){ c.setAttribute("stroke", "#efe3cb"); c.setAttribute("stroke-width", 4); c.setAttribute("stroke-dasharray", "none"); }
-    c.addEventListener("click", () => { S.gSel = p.e.b.id; render(); });
-    svg.appendChild(c);
+    if (S.gSel === p.e.b.id){
+      c.setAttribute("stroke", "#efe3cb"); c.setAttribute("stroke-width", 4);
+      c.setAttribute("stroke-dasharray", "none");
+    }
+    c.addEventListener("click", ev => { ev.stopPropagation(); S.gSel = p.e.b.id; S.gZone = null; render(); });
+    g.appendChild(c);
   });
 
-  /* tasting notes, placed where the beers carrying them sit */
-  if (S.gNotes){
-    const fl = {};
-    all.forEach(x => {
-      const e = rows.find(z => z.b.id === x.b.id);
-      if (!e) return;
-      const xv = xm.get(e), yv = ym.get(e);
-      if (xv == null || yv == null) return;
-      (x.c.flavour_tags || []).forEach(t => {
-        const f = fl[t] || (fl[t] = { n: 0, x: 0, y: 0 });
-        f.n++; f.x += xv; f.y += yv;
-      });
-    });
-    const placed = [];
-    Object.keys(fl).filter(k => fl[k].n >= 4)
-      .sort((a, b2) => fl[b2].n - fl[a].n)
-      .forEach(k => {
-        if (placed.length >= 10) return;
-        const f = fl[k], X = sx(f.x / f.n), Y = sy(f.y / f.n);
-        /* skip a note that would land on top of one already drawn */
-        if (placed.some(q => Math.abs(q[0] - X) < 240 && Math.abs(q[1] - Y) < 46)) return;
-        placed.push([X, Y]);
-        svg.appendChild(mk("circle", { cx: X, cy: Y, r: 5, fill: "#8fb4e8",
-          stroke: "#140f0a", "stroke-width": 2 }));
-        const t = mk("text", { x: X + 10, y: Y + 9, fill: "#b9d2f5", "font-size": 25,
-          stroke: "#140f0a", "stroke-width": 5, "paint-order": "stroke" });
-        t.textContent = k;
-        svg.appendChild(t);
-      });
-  }
-
+  /* region names last, so the dots don't bury them */
   const zput = [];
-  zoneLabels.forEach(([name, x, y]) => {
+  zoneLabels.forEach(([text, x, y, empty]) => {
     while (zput.some(q => Math.abs(q[0] - x) < 300 && Math.abs(q[1] - y) < 30)) y += 30;
     zput.push([x, y]);
-    const t = mk("text", { x: x, y: y, fill: "#9fd0ba", "font-size": 23,
+    const t = mk("text", { x: x, y: y, fill: empty ? "#9b8768" : "#9fd0ba", "font-size": 23,
       stroke: "#140f0a", "stroke-width": 5, "paint-order": "stroke" });
-    t.textContent = name;
-    svg.appendChild(t);
+    t.textContent = text;
+    g.appendChild(t);
   });
 
   root.appendChild(el("div", "gd-up", ym.label + " — " +
@@ -1057,6 +1075,7 @@ function gridTab(root, all){
   const wrap = el("div", "gd-wrap");
   wrap.appendChild(svg);
   root.appendChild(wrap);
+  wireGridZoom(svg, g, W, H, ix, iy);
 
   const ax = el("div", "gd-ax");
   ax.appendChild(el("span", null, "← " + xm.lo));
@@ -1067,9 +1086,8 @@ function gridTab(root, all){
   /* what you tapped */
   const cap = el("div", "gd-cap");
   const sel = S.gSel && pts.find(p => p.e.b.id === S.gSel);
-  if (!sel){
-    cap.appendChild(el("div", "s", "Tap any dot for the beer behind it."));
-  } else {
+  const zone = S.gZone && STYLE_ZONES.find(z => z[0] === S.gZone);
+  if (sel){
     const b = sel.e.b;
     cap.appendChild(el("div", "n", b.name));
     const bits = [b.brewery_name, b.style].filter(Boolean);
@@ -1079,14 +1097,45 @@ function gridTab(root, all){
     bits.push(plural(sel.e.n, "check-in", "check-ins"));
     if (sel.e.avg != null) bits.push(sel.e.avg.toFixed(2) + " average");
     cap.appendChild(el("div", "s", bits.join(" · ")));
-    if (sel.est) cap.appendChild(el("div", "s", "Hollow, because at least one of those is estimated from the style."));
+    if (sel.est) cap.appendChild(el("div", "s",
+      "Hollow, because at least one of those is the typical value for the style rather than a number you entered."));
     cap.appendChild(btn("quiet", "Open this beer", () => { if (window.goBeer) goBeer(b.id, "stats"); }));
+  } else if (zone){
+    const t = zoneStats[zone[0]];
+    cap.appendChild(el("div", "n", zone[0]));
+    if (!t.n){
+      cap.appendChild(el("div", "s", "Nothing here yet. This is a gap in what you have tried — " +
+        zone[5] + " would land in this corner."));
+    } else {
+      const bits = [plural(t.n, "check-in", "check-ins")];
+      if (t.rated) bits.push((t.sum / t.rated).toFixed(2) + " average");
+      if (t.best) bits.push("best: " + t.best.b.name + " at " + t.best.avg.toFixed(2));
+      cap.appendChild(el("div", "s", bits.join(" · ")));
+      if (t.best) cap.appendChild(btn("quiet", "Open " + t.best.b.name,
+        () => { if (window.goBeer) goBeer(t.best.b.id, "stats"); }));
+    }
+  } else {
+    cap.appendChild(el("div", "s", zonesFit && S.gZones
+      ? "Tap a dot for the beer behind it, or a region to see how much of it you have covered."
+      : "Tap any dot for the beer behind it."));
   }
   root.appendChild(cap);
 
+  if (zonesFit && S.gZones){
+    const seen = STYLE_ZONES.filter(z => zoneStats[z[0]].n).length;
+    const gaps = STYLE_ZONES.filter(z => !zoneStats[z[0]].n).map(z => z[0]);
+    const line = el("div", "gd-key");
+    line.innerHTML = "You have beers in <b>" + seen + " of " + STYLE_ZONES.length + "</b> regions." +
+      (gaps.length ? " Still empty: " + gaps.join(", ") + "." : " Every corner covered.");
+    root.appendChild(line);
+  }
+
+  const nEst = pts.filter(p => p.est).length;
   const key = el("div", "gd-key");
   key.innerHTML = "<b>Bigger dot</b> means more check-ins · <b>dot colour</b> is the beer's own colour · " +
-    "<b>hollow dot</b> means the value was estimated from the style." +
+    "<b>hollow dot</b> means the value is the typical one for that style." +
+    (nEst ? " <b>" + nEst + " of " + pts.length + "</b> are estimated like that — fill those in from the menu " +
+      "and they turn solid, and move to where they really belong." : "") +
     (S.gx === "dist" || S.gy === "dist" ? " Distance is measured from " + homePoint().name + "." : "");
   root.appendChild(key);
 
@@ -1097,6 +1146,66 @@ function gridTab(root, all){
     root.appendChild(m);
   }
 }
+
+/* drag to move, pinch to zoom. The gesture moves a single group for speed,
+   then the view is committed and everything redrawn at the new scale. */
+function wireGridZoom(svg, g, W, H, ix, iy){
+  const pts = new Map();
+  let k = 1, tx = 0, ty = 0, start = null, rect = null, u = 1, moved = false;
+  const apply = () => g.setAttribute("transform", "translate(" + tx + "," + ty + ") scale(" + k + ")");
+  /* a client point in the picture's own coordinates */
+  const toVB = (cx, cy) => ({ x: (cx - rect.left) * u, y: (cy - rect.top) * u });
+  const mid = () => {
+    const a = [...pts.values()];
+    return { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2,
+      d: Math.max(1, Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y)) };
+  };
+  function measure(){
+    rect = svg.getBoundingClientRect();
+    u = W / (rect.width || W);
+  }
+  svg.addEventListener("pointerdown", e => {
+    measure();
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (svg.setPointerCapture) try { svg.setPointerCapture(e.pointerId); } catch (err){}
+    moved = false;
+    start = pts.size >= 2 ? { m: mid(), k: k, tx: tx, ty: ty }
+                          : { x: e.clientX, y: e.clientY, tx: tx, ty: ty };
+  });
+  svg.addEventListener("pointermove", e => {
+    if (!pts.has(e.pointerId) || !start) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size >= 2 && start.m){
+      const m = mid();
+      const nk = Math.max(0.5, Math.min(30, start.k * (m.d / start.m.d)));
+      const pOld = toVB(start.m.x, start.m.y), pNew = toVB(m.x, m.y);
+      /* hold the spot between the fingers under the fingers */
+      tx = pNew.x - (pOld.x - start.tx) * (nk / start.k);
+      ty = pNew.y - (pOld.y - start.ty) * (nk / start.k);
+      k = nk; moved = true; apply();
+    } else if (start.x != null){
+      const dx = (e.clientX - start.x) * u, dy = (e.clientY - start.y) * u;
+      if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+      tx = start.tx + dx; ty = start.ty + dy;
+      apply();
+    }
+  });
+  function finish(e){
+    pts.delete(e.pointerId);
+    if (pts.size){ start = pts.size >= 2 ? { m: mid(), k: k, tx: tx, ty: ty } : null; return; }
+    if (!moved){ k = 1; tx = 0; ty = 0; apply(); start = null; return; }
+    const xa = ix((0 - tx) / k), xb = ix((W - tx) / k);
+    const ya = iy((0 - ty) / k), yb = iy((H - ty) / k);
+    start = null; k = 1; tx = 0; ty = 0;
+    if ([xa, xb, ya, yb].some(v => !isFinite(v))){ apply(); return; }
+    S.gZoom = [Math.min(xa, xb), Math.max(xa, xb), Math.min(ya, yb), Math.max(ya, yb)];
+    render();
+  }
+  svg.addEventListener("pointerup", finish);
+  svg.addEventListener("pointercancel", finish);
+  svg.addEventListener("dblclick", () => { S.gZoom = null; render(); });
+}
+
 
 /* ---------- entry point ---------- */
 function render(){
