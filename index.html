@@ -103,6 +103,58 @@ body{background-image:
   linear-gradient(165deg,#271c14 0%,#1a120d 48%,#110c08 100%);
   background-attachment:fixed;background-repeat:no-repeat;background-size:cover;
   padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
+/* ---------- map tab ---------- */
+#map{position:fixed;inset:0;z-index:4;background:var(--oak)}
+#mapCanvas{position:absolute;inset:0}
+.leaflet-container{background:#0f0b07;font-family:inherit}
+.leaflet-control-attribution{background:rgba(23,17,13,.8);color:var(--muted);font-size:.62rem}
+.leaflet-control-attribution a{color:var(--brass)}
+#mapTop{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 8px);z-index:500;
+  display:flex;justify-content:center;pointer-events:none}
+.mSeg{display:flex;gap:0;pointer-events:auto;background:rgba(23,17,13,.94);border:1px solid var(--line);
+  border-radius:999px;padding:3px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.mSeg button{margin:0;width:auto;border:none;background:none;color:var(--muted);border-radius:999px;
+  padding:7px 15px;font-size:.82rem;letter-spacing:.3px}
+.mSeg button.on{background:var(--brass);color:#1b1209}
+#mapStat{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 58px);z-index:500;
+  text-align:center;pointer-events:none}
+#mapStat span.plate{display:inline-block;background:rgba(23,17,13,.86);
+  border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.74rem;color:var(--muted)}
+#map .leaflet-bottom{bottom:calc(env(safe-area-inset-bottom) + 66px)}
+.mapBtn{position:absolute;right:12px;z-index:500;width:42px;height:42px;margin:0;padding:0;
+  border-radius:50%;background:rgba(23,17,13,.94);border:1px solid var(--line);color:var(--brass);
+  display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.mapBtn svg{width:21px;height:21px;fill:currentColor}
+#mapFit{bottom:calc(env(safe-area-inset-bottom) + 142px)}
+#mapMe{bottom:calc(env(safe-area-inset-bottom) + 92px)}
+.bub{display:flex;align-items:center;justify-content:center;border-radius:50%;
+  background:rgba(209,160,73,.82);border:2px solid #f0cf8e;color:#1b1209;
+  font-size:.72rem;font-weight:bold;font-family:Georgia,serif;box-shadow:0 2px 10px rgba(0,0,0,.55)}
+.bub.approx{border-style:dashed;background:rgba(209,160,73,.34);color:var(--parchment)}
+.bub.grp{background:rgba(47,82,68,.88);border-color:#7fc4b0;color:#eaf5ef}
+.bub.sel{outline:3px solid var(--parchment);outline-offset:2px}
+#mapSheet{position:absolute;left:0;right:0;bottom:0;z-index:600;
+  background:linear-gradient(180deg,#2a1e15,#1d150e);border-top:1px solid var(--brass);
+  border-radius:14px 14px 0 0;padding:14px 16px calc(env(safe-area-inset-bottom) + 78px);
+  box-shadow:0 -10px 30px rgba(0,0,0,.6);max-height:62%;overflow:auto}
+#mapSheet .mHead{display:flex;gap:12px;align-items:flex-start}
+#mapSheet .mTh{width:64px;height:64px;border-radius:8px;overflow:hidden;flex:0 0 auto;
+  background:var(--oak);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+#mapSheet .mTh img{width:100%;height:100%;object-fit:cover}
+#mapSheet .mTh svg{width:34px;height:34px;fill:var(--line)}
+#mapSheet h3{margin:0;font-size:1.1rem;font-style:italic;color:var(--brass);font-weight:normal}
+#mapSheet .mSub{color:var(--muted);font-size:.84rem;margin-top:2px}
+#mapSheet .mNums{display:flex;gap:18px;margin-top:8px;align-items:baseline;flex-wrap:wrap}
+#mapSheet .mNums > div{white-space:nowrap}
+#mapSheet .mNums b{font-size:1.25rem;color:var(--parchment);font-weight:normal}
+#mapSheet .mNums span{font-size:.72rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+#mapSheet .mBeer{display:flex;justify-content:space-between;gap:10px;padding:7px 0;
+  border-top:1px solid rgba(74,56,38,.6);font-size:.9rem}
+#mapSheet .mBeer em{font-style:normal;color:var(--muted);font-size:.8rem}
+#mapSheet .mClose{position:absolute;right:10px;top:8px;width:30px;height:30px;padding:0;margin:0;
+  border-radius:50%;background:none;border:1px solid var(--line);color:var(--muted);line-height:1}
+#mapSheet .mGo{margin-top:12px}
+body.onmap header,body.onmap #menuBtn{display:none}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:4px;margin:0;
   background:rgba(18,13,9,.97);border-top:1px solid var(--line);
   padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
@@ -663,7 +715,7 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
   <section id="home" class="hidden">
     <div class="sign">
       <div class="frame"><div class="panel"><svg viewBox="0 0 44 62" fill="none" stroke="#f1e2c4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20h22l-2.6 36.5A4.6 4.6 0 0 1 25.8 61h-7.6a4.6 4.6 0 0 1-4.6-4.5z"/><path d="M11 20c-1.8-1.6-1.6-4.6.6-5.8-.7-3.4 2.6-6.2 5.8-5 1.4-3.4 6.2-3.6 7.8-.3 3-1.6 6.6.8 6.4 4.2 2.4.9 3 4.2 1.4 6.9"/><path d="M18 28v24M26 28v24" stroke-width="2.2" opacity=".55"/></svg><div class="wm">Beer<em>Log</em></div></div></div>
-      <div class="cap">Winnipeg &middot; est. 2026 &middot; <span id="verTag">v1.9</span></div>
+      <div class="cap">Winnipeg &middot; est. 2026 &middot; <span id="verTag">v2.0</span></div>
     </div>
     <div class="ledger">
       <div class="lg"><b id="hCk">&ndash;</b><span>Check-ins</span></div>
@@ -748,6 +800,18 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
 
 </div>
 
+<section id="map" class="hidden">
+  <div id="mapCanvas"></div>
+  <div id="mapTop"><div class="mSeg">
+    <button type="button" class="on" data-mm="drank">Where I drank</button>
+    <button type="button" data-mm="from">Where it's from</button>
+  </div></div>
+  <div id="mapStat"></div>
+  <button id="mapFit" type="button" class="mapBtn" aria-label="Fit everything"></button>
+  <button id="mapMe" type="button" class="mapBtn" aria-label="Find me"></button>
+  <div id="mapSheet" class="hidden"></div>
+</section>
+
 <div id="crop" class="hidden" role="dialog" aria-modal="true" aria-label="Crop photo">
   <div class="cwrap">
     <div class="ctitle">Drag to move, pinch or slide to zoom</div>
@@ -785,6 +849,7 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
 <nav id="nav" class="hidden">
   <button class="tab" data-view="home"></button>
   <button class="tab" data-view="app"></button>
+  <button class="tab" data-view="map"></button>
   <button class="tab" data-view="badges"></button>
   <button class="tab" data-view="stats"></button>
 </nav>
@@ -1128,6 +1193,9 @@ const ICON = {
   mdiCompass: "M14.19,14.19L6,18L9.81,9.81L18,6M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,10.9A1.1,1.1 0 0,0 10.9,12A1.1,1.1 0 0,0 12,13.1A1.1,1.1 0 0,0 13.1,12A1.1,1.1 0 0,0 12,10.9Z",
   mdiFactory: "M4,18V20H8V18H4M4,14V16H14V14H4M10,18V20H14V18H10M16,14V16H20V14H16M16,18V20H20V18H16M2,22V8L7,12V8L12,12V8L17,12L18,2H21L22,12V22H2Z",
   mdiEarth: "M17.9,17.39C17.64,16.59 16.89,16 16,16H15V13A1,1 0 0,0 14,12H8V10H10A1,1 0 0,0 11,9V7H13A2,2 0 0,0 15,5V4.59C17.93,5.77 20,8.64 20,12C20,14.08 19.2,15.97 17.9,17.39M11,19.93C7.05,19.44 4,16.08 4,12C4,11.38 4.08,10.78 4.21,10.21L9,15V16A2,2 0 0,0 11,18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z",
+  mdiMapOutline: "M15,19L9,16.89V5L15,7.11M20.5,3C20.44,3 20.39,3 20.34,3L15,5.1L9,3L3.36,4.9C3.15,4.97 3,5.15 3,5.38V20.5A0.5,0.5 0 0,0 3.5,21C3.55,21 3.61,21 3.66,20.97L9,18.9L15,21L20.64,19.1C20.85,19 21,18.85 21,18.62V3.5A0.5,0.5 0 0,0 20.5,3Z",
+  mdiFitToScreen: "M3,3H9V5H5V9H3V3M15,3H21V9H19V5H15V3M3,15H5V19H9V21H3V15M19,15H21V21H15V19H19V15Z",
+  mdiCrosshairsGps: "M12,8A4,4 0 0,0 8,12A4,4 0 0,0 12,16A4,4 0 0,0 16,12A4,4 0 0,0 12,8M3.05,13H1V11H3.05C3.5,6.83 6.83,3.5 11,3.05V1H13V3.05C17.17,3.5 20.5,6.83 20.95,11H23V13H20.95C20.5,17.17 17.17,20.5 13,20.95V23H11V20.95C6.83,20.5 3.5,17.17 3.05,13M12,5A7,7 0 0,0 5,12A7,7 0 0,0 12,19A7,7 0 0,0 19,12A7,7 0 0,0 12,5Z",
   mdiMapMarker: "M12,11.5A2.5,2.5 0 0,1 9.5,9A2.5,2.5 0 0,1 12,6.5A2.5,2.5 0 0,1 14.5,9A2.5,2.5 0 0,1 12,11.5M12,2A7,7 0 0,0 5,9C5,14.25 12,22 12,22C12,22 19,14.25 19,9A7,7 0 0,0 12,2Z",
   mdiLeafMaple: "M21.79,13L16,16L17,18L13,17.25V21H11V17.25L7,18L8,16L2.21,13L3.21,11.27L1.61,8L5.21,7.77L6.21,6L9.63,9.9L8,5H10L12,2L14,5H16L14.37,9.9L17.79,6L18.79,7.73L22.39,7.96L20.79,11.19L21.79,13Z",
   mdiStorefront: "M5.06 3C4.63 3 4.22 3.14 3.84 3.42C3.46 3.7 3.24 4.06 3.14 4.5L2.11 8.91C1.86 10 2.06 10.92 2.69 11.73C2.81 11.85 2.93 11.97 3.04 12.07C3.63 12.64 4.28 13 5.22 13C6.16 13 6.91 12.59 7.47 12.05C8.1 12.67 8.86 13 9.8 13C10.64 13 11.44 12.63 12 12.07C12.68 12.7 13.45 13 14.3 13C15.17 13 15.91 12.67 16.54 12.05C17.11 12.62 17.86 13 18.81 13C19.76 13 20.43 12.65 21 12.06C21.09 11.97 21.18 11.87 21.28 11.77C21.94 10.95 22.14 10 21.89 8.91L20.86 4.5C20.73 4.06 20.5 3.7 20.13 3.42C19.77 3.14 19.38 3 18.94 3M18.89 4.97L19.97 9.38C20.06 9.81 19.97 10.2 19.69 10.55C19.44 10.86 19.13 11 18.75 11C18.44 11 18.17 10.9 17.95 10.66C17.73 10.43 17.61 10.16 17.58 9.84L16.97 5M5.06 5H7.03L6.42 9.84C6.3 10.63 5.91 11 5.25 11C4.84 11 4.53 10.86 4.31 10.55C4.03 10.2 3.94 9.81 4.03 9.38M9.05 5H11V9.7C11 10.05 10.89 10.35 10.64 10.62C10.39 10.88 10.08 11 9.7 11C9.36 11 9.07 10.88 8.84 10.59C8.61 10.3 8.5 10 8.5 9.66V9.5M13 5H14.95L15.5 9.5C15.58 9.92 15.5 10.27 15.21 10.57C14.95 10.87 14.61 11 14.2 11C13.89 11 13.61 10.88 13.36 10.62C13.11 10.35 13 10.05 13 9.7M3 14.03V19C3 20.11 3.89 21 5 21C9.67 21 14.33 21 19 21C20.1 21 21 20.11 21 19V14.05C20.45 14.63 19.75 14.96 19 15C18 15.03 17.25 14.74 16.54 14.05C15.94 14.65 15.14 15 14.3 15C13.4 15 12.6 14.64 12 14.07C11.43 14.64 10.65 15 9.78 15C8.87 15 8.07 14.65 7.47 14.05C6.89 14.64 6.1 15 5.23 15C4.33 15 3.66 14.65 3 14.03Z",
@@ -1467,15 +1535,17 @@ function renderBadges(){
 let currentView = "home";
 function setView(v){
   currentView = v;
-  ["home", "app", "detail", "badges", "stats", "search", "ci"].forEach(id => $(id).classList.toggle("hidden", id !== v));
+  ["home", "app", "detail", "badges", "stats", "search", "ci", "map"].forEach(id => $(id).classList.toggle("hidden", id !== v));
   $("nav").classList.toggle("hidden", v === "search");
   document.body.classList.toggle("onsearch", v === "search");
   document.body.classList.toggle("onhome", v === "home");
+  document.body.classList.toggle("onmap", v === "map");
   const tab = v === "detail" ? detailFrom : v === "search" ? "app" : v;
   document.querySelectorAll("#nav .tab").forEach(b => b.classList.toggle("on", b.dataset.view === tab));
   if (v === "badges") renderBadges();
   if (v === "stats" && window.renderStats) renderStats();
   if (v === "home") renderHome();
+  if (v === "map") renderMap();
   if (v === "search") renderSearch();
 }
 
@@ -1484,7 +1554,8 @@ $("ebf").innerHTML = bfHTML("e");
 $("bfam").innerHTML = '<option value="">None</option>' + FAMILIES.map(f => "<option>" + f + "</option>").join("");
 wireBF("b"); wireBF("e"); buildServing(); wireClears(document);
 setTimeout(loadBreweryIndex, 1500); renderFlav(); attachAll();
-[["home", "mdiHome", "Home"], ["app", "mdiListBox", "Log"], ["badges", "mdiStar", "Badges"], ["stats", "mdiChartBar", "Stats"]]
+[["home", "mdiHome", "Home"], ["app", "mdiListBox", "Log"], ["map", "mdiMapOutline", "Map"],
+ ["badges", "mdiStar", "Badges"], ["stats", "mdiChartBar", "Stats"]]
   .forEach(([v, ic, label]) => {
     const b = document.querySelector('#nav .tab[data-view="' + v + '"]');
     b.innerHTML = svgIcon(ic) + "<span>" + label + "</span>";
@@ -2538,7 +2609,7 @@ function show(session){
   const was = signedIn; signedIn = !!session; currentUserId = session && session.user ? session.user.id : null;
   $("login").classList.toggle("hidden", signedIn);
   $("menuBtn").classList.toggle("hidden", !signedIn);
-  if (!signedIn){ ["home", "app", "detail", "badges", "stats", "search", "ci", "nav", "menu", "scrim"].forEach(id => $(id).classList.add("hidden"));
+  if (!signedIn){ ["home", "app", "detail", "badges", "stats", "search", "ci", "map", "nav", "menu", "scrim"].forEach(id => $(id).classList.add("hidden"));
     document.body.classList.remove("onhome"); currentBeerId = null; return; }
   if (!was){ try { history.replaceState({ view: "home" }, ""); } catch (e) {} showHome(); }
 }
@@ -2983,6 +3054,265 @@ $("nav").addEventListener("click", e => {
   const t = e.target.closest(".tab"); if (!t) return;
   const v = t.dataset.view;
   if (v === "app") goApp(); else if (v === "home") goHome(); else goView(v);
+});
+
+/* ---------- map tab ---------- */
+let mapObj = null, mapLayer = null, mapMode = "drank", mapPts = [], mapSel = null,
+    mapReady = false, mapLoading = null, mapMeMark = null, mapFitted = false;
+
+function ensureLeaflet(){
+  if (window.L) return Promise.resolve(true);
+  if (mapLoading) return mapLoading;
+  mapLoading = new Promise(resolve => {
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
+    document.head.appendChild(css);
+    const js = document.createElement("script");
+    js.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+    js.onload = () => resolve(true);
+    js.onerror = () => resolve(false);
+    document.head.appendChild(js);
+  });
+  return mapLoading;
+}
+
+/* turn check-ins into one point per place */
+function buildMapPoints(mode){
+  const byName = {};
+  venueRows.forEach(v => { if (v.lat != null && v.lng != null) byName[v.name.trim().toLowerCase()] = v; });
+  const beerById = {};
+  beers.forEach(b => beerById[b.id] = b);
+  const places = new Map();
+  function bump(row, ck, beer){
+    const k = row.id || row.name.toLowerCase();
+    const p = places.get(k) || { name: row.name, city: row.city || "", region: row.region || "",
+      country: row.country || "", kind: row.kind || "venue", lat: +row.lat, lng: +row.lng,
+      approx: !!row.approx, n: 0, sum: 0, rated: 0, last: null, photo: null, beers: {} };
+    p.n++;
+    if (ck.rating != null){ p.sum += parseFloat(ck.rating); p.rated++; }
+    if (!p.last || ck.checked_in_at > p.last){ p.last = ck.checked_in_at; }
+    if (ck.photo_url && (!p.photoAt || ck.checked_in_at > p.photoAt)){ p.photo = ck.photo_url; p.photoAt = ck.checked_in_at; }
+    if (beer){
+      const b = p.beers[beer.id] || (p.beers[beer.id] = { id: beer.id, name: beer.name,
+        brewery: beer.brewery_name || "", n: 0, sum: 0, rated: 0 });
+      b.n++; if (ck.rating != null){ b.sum += parseFloat(ck.rating); b.rated++; }
+    }
+    places.set(k, p);
+  }
+  allCk.forEach(ck => {
+    const beer = beerById[ck.beer_id];
+    if (mode === "drank"){
+      const nm = (ck.venue_name || "").trim().toLowerCase();
+      if (!nm) return;
+      const row = byName[nm];
+      if (row) bump(row, ck, beer);
+    } else {
+      if (!beer || !beer.brewery_name) return;
+      const row = byName[beer.brewery_name.trim().toLowerCase()];
+      if (row) bump(row, ck, beer);
+      else if (beer.brewery_lat != null && beer.brewery_lng != null){
+        bump({ name: beer.brewery_name, city: beer.brewery_city, region: beer.brewery_region,
+          country: beer.brewery_country, kind: "brewery", lat: beer.brewery_lat,
+          lng: beer.brewery_lng, approx: false }, ck, beer);
+      }
+    }
+  });
+  return [...places.values()].map(p => {
+    p.avg = p.rated ? p.sum / p.rated : null;
+    p.list = Object.values(p.beers).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+    return p;
+  }).sort((a, b) => b.n - a.n);
+}
+
+/* group points that would overlap on screen, measured in pixels, not degrees */
+function clusterPoints(pts, zoom){
+  const cells = new Map();
+  pts.forEach(p => {
+    const pt = mapObj.project([p.lat, p.lng], zoom);
+    const k = Math.round(pt.x / 78) + "," + Math.round(pt.y / 78);
+    const c = cells.get(k) || { lat: 0, lng: 0, n: 0, kids: [] };
+    c.kids.push(p); c.n += p.n; c.lat += p.lat * p.n; c.lng += p.lng * p.n;
+    cells.set(k, c);
+  });
+  return [...cells.values()].map(c => {
+    c.lat /= c.n; c.lng /= c.n;
+    if (c.kids.length === 1){ c.single = c.kids[0]; c.lat = c.single.lat; c.lng = c.single.lng; }
+    return c;
+  });
+}
+
+function bubbleSize(n, max){
+  const t = max <= 1 ? 1 : Math.sqrt(n) / Math.sqrt(max);
+  return Math.round(26 + 30 * t);
+}
+
+function drawMapLayer(){
+  if (!mapObj || !window.L) return;
+  if (mapLayer) mapLayer.clearLayers();
+  else mapLayer = L.layerGroup().addTo(mapObj);
+  const zoom = mapObj.getZoom();
+  const groups = clusterPoints(mapPts, zoom);
+  const max = groups.reduce((m, g) => Math.max(m, g.n), 1);
+  groups.forEach(g => {
+    const size = bubbleSize(g.n, max);
+    const p = g.single;
+    const cls = ["bub"];
+    if (!p) cls.push("grp");
+    else if (p.approx) cls.push("approx");
+    if (p && mapSel && mapSel.name === p.name) cls.push("sel");
+    const icon = L.divIcon({ className: "", iconSize: [size, size], iconAnchor: [size / 2, size / 2],
+      html: '<div class="' + cls.join(" ") + '" style="width:' + size + 'px;height:' + size + 'px">' +
+            g.n + '</div>' });
+    const m = L.marker([g.lat, g.lng], { icon: icon, keyboard: false }).addTo(mapLayer);
+    m.on("click", () => {
+      if (p) showMapSheet(p);
+      else {
+        const b = L.latLngBounds(g.kids.map(k => [k.lat, k.lng]));
+        mapObj.flyToBounds(b.pad(0.35), { maxZoom: 13, duration: .6 });
+      }
+    });
+  });
+  if (!mapPts.length){
+    $("mapStat").innerHTML = "<span class='plate'>" + (mapMode === "drank"
+      ? "No venues placed yet \u2014 run places.html to put them on the map"
+      : "No breweries placed yet \u2014 run places.html to put them on the map") + "</span>";
+    return;
+  }
+  const cities = new Set(mapPts.map(p => (p.city || "").toLowerCase()).filter(Boolean));
+  const regions = new Set(mapPts.map(p => (p.region || "").toLowerCase()).filter(Boolean));
+  const miss = mapPts.filter(p => p.approx).length;
+  $("mapStat").innerHTML = "<span class='plate'>" + mapPts.length + (mapPts.length === 1 ? " place" : " places") +
+    " · " + cities.size + (cities.size === 1 ? " city" : " cities") +
+    " · " + regions.size + (regions.size === 1 ? " province" : " provinces") +
+    (miss ? " · " + miss + " on a city centre" : "") + "</span>";
+}
+
+function showMapSheet(p){
+  mapSel = p;
+  const sh = $("mapSheet");
+  sh.classList.remove("hidden");
+  sh.innerHTML = "";
+  const close = document.createElement("button");
+  close.type = "button"; close.className = "mClose"; close.textContent = "✕";
+  close.addEventListener("click", hideMapSheet);
+  sh.appendChild(close);
+
+  const head = div("mHead");
+  const th = div("mTh"); th.innerHTML = GLASS_SIL;
+  if (p.photo) th.dataset.path = p.photo;
+  const txt = div("");
+  const h = document.createElement("h3"); h.textContent = p.name; txt.appendChild(h);
+  txt.appendChild(div("mSub", [p.kind === "brewery" ? "Brewery" : "Venue", p.city, p.region]
+    .filter(Boolean).join(" · ") + (p.approx ? " · city centre only" : "")));
+  const nums = div("mNums");
+  const a = div(""); a.innerHTML = "<b>" + p.n + "</b> <span>check-ins</span>"; nums.appendChild(a);
+  if (p.avg != null){ const b2 = div(""); b2.innerHTML = "<b>" + p.avg.toFixed(2) + "</b> <span>average</span>"; nums.appendChild(b2); }
+  if (p.last){ const c2 = div(""); c2.innerHTML = "<b style='font-size:.95rem'>" + fmtDate(p.last) + "</b> <span>last</span>"; nums.appendChild(c2); }
+  txt.appendChild(nums);
+  head.appendChild(th); head.appendChild(txt);
+  sh.appendChild(head);
+
+  p.list.slice(0, 6).forEach(b => {
+    const row = div("mBeer");
+    const left = div(""); left.textContent = b.name;
+    if (b.brewery && p.kind !== "brewery"){ const e = document.createElement("em"); e.textContent = " · " + b.brewery; left.appendChild(e); }
+    const right = div("");
+    right.innerHTML = "<em>" + b.n + "×" + (b.rated ? " · " + (b.sum / b.rated).toFixed(2) : "") + "</em>";
+    row.appendChild(left); row.appendChild(right);
+    row.addEventListener("click", () => { hideMapSheet(); goBeer(b.id, "map"); });
+    sh.appendChild(row);
+  });
+  if (p.list.length > 6) sh.appendChild(div("meta", "and " + (p.list.length - 6) + " more"));
+
+  const go = document.createElement("button");
+  go.type = "button"; go.className = "quiet mGo"; go.textContent = "See every check-in here";
+  go.addEventListener("click", () => {
+    hideMapSheet();
+    goApp();
+    const f = $("logSearch");
+    f.value = p.name;
+    if (f._clrToggle) f._clrToggle();
+    renderLogSearch();
+    setTimeout(() => f.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+  });
+  sh.appendChild(go);
+  fillThumbs(sh);
+  drawMapLayer();
+}
+function hideMapSheet(){ mapSel = null; $("mapSheet").classList.add("hidden"); drawMapLayer(); }
+
+/* "everything" zooms right out; the default view skips far-flung one-offs
+   so you land on the places you actually drink */
+function fitMap(all){
+  if (!mapObj || !mapPts.length) return;
+  let pts = mapPts;
+  if (!all && mapPts.length > 4){
+    const lats = mapPts.map(p => p.lat).sort((a, b) => a - b);
+    const lngs = mapPts.map(p => p.lng).sort((a, b) => a - b);
+    const q = (arr, f) => arr[Math.min(arr.length - 1, Math.max(0, Math.round((arr.length - 1) * f)))];
+    const la1 = q(lats, .08), la2 = q(lats, .92), lo1 = q(lngs, .08), lo2 = q(lngs, .92);
+    const inner = mapPts.filter(p => p.lat >= la1 && p.lat <= la2 && p.lng >= lo1 && p.lng <= lo2);
+    if (inner.length >= 2) pts = inner;
+  }
+  const b = L.latLngBounds(pts.map(p => [p.lat, p.lng]));
+  mapObj.fitBounds(b.pad(0.2), { maxZoom: 14, animate: false });
+}
+
+async function renderMap(){
+  const ok = await ensureLeaflet();
+  if (!ok){
+    $("mapStat").innerHTML = "<span class='err'>Couldn't load the map library. Check your connection and try again.</span>";
+    return;
+  }
+  if (!mapObj){
+    mapObj = L.map("mapCanvas", { zoomControl: false, attributionControl: true })
+      .setView([49.8951, -97.1384], 11);
+    let misses = 0, swapped = false;
+    const dark = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+      { maxZoom: 19, subdomains: "abcd",
+        attribution: "© OpenStreetMap contributors © CARTO" }).addTo(mapObj);
+    dark.on("tileerror", () => {
+      if (swapped || ++misses < 4) return;
+      swapped = true;
+      mapObj.removeLayer(dark);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        { maxZoom: 19, attribution: "© OpenStreetMap contributors" }).addTo(mapObj);
+    });
+    mapObj.on("zoomend moveend", () => drawMapLayer());
+    mapObj.on("click", () => { if (mapSel) hideMapSheet(); });
+  }
+  mapPts = buildMapPoints(mapMode);
+  mapSel = null;
+  $("mapSheet").classList.add("hidden");
+  setTimeout(() => {
+    mapObj.invalidateSize();
+    drawMapLayer();
+    if (!mapFitted && mapPts.length){ fitMap(); mapFitted = true; }
+  }, 60);
+}
+
+document.querySelectorAll("#mapTop .mSeg button").forEach(b => b.addEventListener("click", () => {
+  if (b.classList.contains("on")) return;
+  document.querySelectorAll("#mapTop .mSeg button").forEach(x => x.classList.toggle("on", x === b));
+  mapMode = b.dataset.mm;
+  mapFitted = false;
+  renderMap();
+}));
+$("mapFit").innerHTML = svgIcon("mdiFitToScreen");
+$("mapMe").innerHTML = svgIcon("mdiCrosshairsGps");
+$("mapFit").addEventListener("click", () => fitMap(true));
+$("mapMe").addEventListener("click", () => {
+  if (!navigator.geolocation || !mapObj) return;
+  $("mapStat").textContent = "Finding you…";
+  navigator.geolocation.getCurrentPosition(pos => {
+    const ll = [pos.coords.latitude, pos.coords.longitude];
+    if (mapMeMark) mapObj.removeLayer(mapMeMark);
+    mapMeMark = L.circleMarker(ll, { radius: 7, color: "#7fc4b0", weight: 2,
+      fillColor: "#7fc4b0", fillOpacity: .85 }).addTo(mapObj);
+    mapObj.flyTo(ll, 14, { duration: .7 });
+    setTimeout(drawMapLayer, 900);
+  }, () => { drawMapLayer(); }, { enableHighAccuracy: true, timeout: 8000 });
 });
 
 db.auth.getSession().then(({ data }) => show(data.session));
