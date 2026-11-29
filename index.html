@@ -149,8 +149,14 @@ body{background-image:
 #map{position:fixed;inset:0;z-index:4;background:var(--oak)}
 #mapCanvas{position:absolute;inset:0}
 .leaflet-container{background:#0f0b07;font-family:inherit}
-.leaflet-control-attribution{background:rgba(23,17,13,.8);color:var(--muted);font-size:.62rem}
-.leaflet-control-attribution a{color:var(--brass)}
+#mapCanvas .leaflet-tile-pane,#pinMap .leaflet-tile-pane{
+  filter:invert(1) hue-rotate(180deg) brightness(.93) contrast(.88) saturate(.55)}
+#map .leaflet-control-attribution,#pinMap .leaflet-control-attribution{
+  background:rgba(23,17,13,.82);color:var(--muted);font-size:.62rem}
+#map .leaflet-control-attribution a,#pinMap .leaflet-control-attribution a{color:var(--brass)}
+#map .leaflet-attribution-flag,#pinMap .leaflet-attribution-flag{display:none}
+#map .leaflet-control-zoom a,#pinMap .leaflet-control-zoom a{
+  background:rgba(23,17,13,.94);color:var(--brass);border-color:var(--line)}
 #mapTop{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 8px);z-index:500;
   display:flex;justify-content:center;pointer-events:none}
 .mSeg{display:flex;gap:0;pointer-events:auto;background:rgba(23,17,13,.94);border:1px solid var(--line);
@@ -763,7 +769,7 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
   <section id="home" class="hidden">
     <div class="sign">
       <div class="frame"><div class="panel"><svg viewBox="0 0 44 62" fill="none" stroke="#f1e2c4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20h22l-2.6 36.5A4.6 4.6 0 0 1 25.8 61h-7.6a4.6 4.6 0 0 1-4.6-4.5z"/><path d="M11 20c-1.8-1.6-1.6-4.6.6-5.8-.7-3.4 2.6-6.2 5.8-5 1.4-3.4 6.2-3.6 7.8-.3 3-1.6 6.6.8 6.4 4.2 2.4.9 3 4.2 1.4 6.9"/><path d="M18 28v24M26 28v24" stroke-width="2.2" opacity=".55"/></svg><div class="wm">Beer<em>Log</em></div></div></div>
-      <div class="cap">Winnipeg &middot; est. 2026 &middot; <span id="verTag">v1.11</span></div>
+      <div class="cap">Winnipeg &middot; est. 2026 &middot; <span id="verTag">v1.12</span></div>
     </div>
     <div class="ledger">
       <div class="lg"><b id="hCk">&ndash;</b><span>Check-ins</span></div>
@@ -3332,17 +3338,8 @@ async function renderMap(){
   if (!mapObj){
     mapObj = L.map("mapCanvas", { zoomControl: false, attributionControl: true })
       .setView([49.8951, -97.1384], 11);
-    let misses = 0, swapped = false;
-    const dark = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-      { maxZoom: 19, subdomains: "abcd",
-        attribution: "© OpenStreetMap contributors © CARTO" }).addTo(mapObj);
-    dark.on("tileerror", () => {
-      if (swapped || ++misses < 4) return;
-      swapped = true;
-      mapObj.removeLayer(dark);
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-        { maxZoom: 19, attribution: "© OpenStreetMap contributors" }).addTo(mapObj);
-    });
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      { maxZoom: 19, attribution: "© OpenStreetMap contributors" }).addTo(mapObj);
     mapObj.on("zoomend moveend", () => drawMapLayer());
     mapObj.on("click", () => { if (mapSel) hideMapSheet(); });
   }
@@ -3694,8 +3691,8 @@ async function openPin(v){
   const lat = v.lat != null ? +v.lat : 49.8951, lng = v.lng != null ? +v.lng : -97.1384;
   if (!pinMap){
     pinMap = L.map("pinMap", { zoomControl: true }).setView([lat, lng], v.lat != null ? 15 : 12);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-      { maxZoom: 19, subdomains: "abcd", attribution: "© OpenStreetMap contributors © CARTO" }).addTo(pinMap);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      { maxZoom: 19, attribution: "© OpenStreetMap contributors" }).addTo(pinMap);
     const pinIcon = L.divIcon({ className: "", iconSize: [26, 34], iconAnchor: [13, 33],
       html: '<svg viewBox="0 0 24 32" width="26" height="34" aria-hidden="true">' +
             '<path d="M12,1A9,9 0 0,0 3,10C3,17 12,31 12,31C12,31 21,17 21,10A9,9 0 0,0 12,1Z" ' +
