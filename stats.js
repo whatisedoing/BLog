@@ -370,7 +370,7 @@ function makeBuckets(startMs, endMs, g){
 }
 function blabel(d, g, n){
   if (g === "day") return n <= 14 ? String(d.getDate()) : d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "2-digit" });
-  if (g === "week") return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  if (g === "week") return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "2-digit" });
   if (g === "month") return n <= 14 ? MON[d.getMonth()] : MON[d.getMonth()] + " " + d.getFullYear();
   return String(d.getFullYear());
 }
@@ -570,7 +570,7 @@ function yearTab(root, all){
     h2(root, "Badge levels earned");
     c = card(root);
     c.appendChild(el("div", "st-sub", plural(earned.length, "level", "levels") + " in " + Y + "."));
-    earned.forEach(e => highlight(c, new Date(e.ms).toLocaleDateString(undefined, { month: "short", day: "numeric" }), e.t));
+    earned.forEach(e => highlight(c, new Date(e.ms).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }), e.t));
   }
 }
 
@@ -994,26 +994,33 @@ function gridTab(root, all){
     });
   }
 
-  const zoneLabels = [];
+  const zoneGlow = [];
   if (zonesFit && S.gZones){
+    const defs = document.createElementNS(NS, "defs");
+    const grad = document.createElementNS(NS, "radialGradient");
+    grad.setAttribute("id", "gdGlow");
+    [[0, .9], [45, .62], [72, .3], [100, 0]].forEach(([off, op]) => {
+      const st = document.createElementNS(NS, "stop");
+      st.setAttribute("offset", off + "%");
+      st.setAttribute("stop-color", "#d1a049");
+      st.setAttribute("stop-opacity", op);
+      grad.appendChild(st);
+    });
+    defs.appendChild(grad);
+    svg.appendChild(defs);
     STYLE_ZONES.forEach(z => {
       const [name, x1, x2, y1, y2] = z;
-      const a = sx(Math.max(x1, Math.min(xs[0], xs[1]))), b2 = sx(Math.min(x2, Math.max(xs[0], xs[1])));
-      const c = sy(y1), d = sy(y2);
-      const left = Math.max(sx(x1), PAD), right = Math.min(sx(x2), W - PAD);
-      const top = Math.max(Math.min(c, d), PAD), bot = Math.min(Math.max(c, d), H - PAD);
-      const w = right - left, h = bot - top;
-      if (w <= 2 || h <= 2) return;
-      const t = zoneStats[name], empty = !t.n, on = S.gZone === name;
-      const r = mk("rect", { x: left, y: top, width: w, height: h, rx: 14,
-        fill: on ? "rgba(209,160,73,.14)" : (empty ? "rgba(155,135,104,.05)" : "rgba(143,192,164,.08)"),
-        stroke: on ? "rgba(209,160,73,.85)" : (empty ? "rgba(155,135,104,.45)" : "rgba(143,192,164,.35)"),
-        "stroke-width": on ? 3 : 2,
-        "stroke-dasharray": empty ? "4 9" : "7 7" });
-      r.style.cursor = "pointer";
-      r.addEventListener("click", ev => { ev.stopPropagation(); S.gZone = on ? null : name; S.gSel = null; render(); });
-      g.appendChild(r);
-      zoneLabels.push([name + (empty ? "  ·  nothing yet" : ""), left + 12, top + 28, empty, name]);
+      const cx = sx((x1 + x2) / 2), cy = sy((y1 + y2) / 2);
+      const rx = Math.abs(sx(x2) - sx(x1)) / 2 * 1.35, ry = Math.abs(sy(y2) - sy(y1)) / 2 * 1.35;
+      if (!isFinite(rx) || !isFinite(ry) || rx < 2 || ry < 2) return;
+      const on = S.gZone === name, empty = !zoneStats[name].n;
+      /* somewhere you have never been glows fainter */
+      const e = mk("ellipse", { cx: cx, cy: cy, rx: rx, ry: ry, fill: "url(#gdGlow)",
+        opacity: on ? 0.42 : (empty ? 0.06 : 0.15) });
+      e.style.cursor = "pointer";
+      e.addEventListener("click", ev => { ev.stopPropagation(); S.gZone = on ? null : name; S.gSel = null; render(); });
+      g.appendChild(e);
+      zoneGlow.push(name);
     });
   }
 
@@ -1046,27 +1053,15 @@ function gridTab(root, all){
     const c = mk("circle", { cx: sx(p.x), cy: sy(p.y), r: r,
       fill: p.est ? "none" : fill,
       stroke: p.est ? fill : "rgba(239,227,203,.55)",
-      "stroke-width": p.est ? 3 : 1.5,
-      "stroke-dasharray": p.est ? "5 4" : "none",
+      "stroke-width": p.est ? 1.5 : 1.5,
+      "stroke-dasharray": "none",
       "vector-effect": "non-scaling-stroke" });
     c.style.cursor = "pointer";
     if (S.gSel === p.e.b.id){
-      c.setAttribute("stroke", "#efe3cb"); c.setAttribute("stroke-width", 4);
-      c.setAttribute("stroke-dasharray", "none");
+      c.setAttribute("stroke", "#efe3cb"); c.setAttribute("stroke-width", 3);
     }
     c.addEventListener("click", ev => { ev.stopPropagation(); S.gSel = p.e.b.id; S.gZone = null; render(); });
     g.appendChild(c);
-  });
-
-  /* region names last, so the dots don't bury them */
-  const zput = [];
-  zoneLabels.forEach(([text, x, y, empty]) => {
-    while (zput.some(q => Math.abs(q[0] - x) < 300 && Math.abs(q[1] - y) < 30)) y += 30;
-    zput.push([x, y]);
-    const t = mk("text", { x: x, y: y, fill: empty ? "#9b8768" : "#9fd0ba", "font-size": 23,
-      stroke: "#140f0a", "stroke-width": 5, "paint-order": "stroke" });
-    t.textContent = text;
-    g.appendChild(t);
   });
 
   root.appendChild(el("div", "gd-up", ym.label + " — " +

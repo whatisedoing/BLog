@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="BeerLog">
 <title>BeerLog</title>
 <style>
-:root{--oak:#17110d;--leather:#241a13;--leather2:#2f2218;--line:#4a3826;--brass:#d1a049;--claret:#8a2b3a;--claret2:#a63a4b;--parchment:#efe3cb;--muted:#a8977c}
+:root{--oak:#17110d;--leather:#241a13;--leather2:#2f2218;--line:#4a3826;--brass:#d1a049;--moss:#2f5244;--moss2:#3b6655;--parchment:#efe3cb;--muted:#a8977c}
 *{box-sizing:border-box}
 html{touch-action:manipulation}
 html,body{margin:0;background:var(--oak);color:var(--parchment);font-family:Georgia,"Palatino Linotype",Palatino,serif;line-height:1.55}
@@ -20,14 +20,26 @@ body{padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px)
 .wrap{max-width:560px;margin:0 auto;padding:0 16px}
 header{display:flex;justify-content:space-between;align-items:baseline;padding:18px 0 10px;border-bottom:3px double var(--brass);margin-bottom:18px}
 h1{margin:0;font-size:1.7rem;font-style:italic;font-weight:normal;color:var(--brass)}
+.hlogo{width:auto;margin:0;padding:0;border:none;background:none;border-radius:11px;line-height:0}
+.hlogo .hframe{display:inline-block;padding:3px;border-radius:11px;
+  background:linear-gradient(168deg,#e8c88c,#8f6c31 45%,#d7b06a 72%,#7d5d28);
+  box-shadow:0 3px 10px rgba(0,0,0,.55),0 0 18px rgba(60,150,110,.28)}
+.hlogo .hpanel{display:flex;align-items:center;gap:7px;border-radius:8px;padding:5px 11px 5px 9px;
+  background:radial-gradient(120% 150% at 50% 0%,#3f7a60,#255142 60%,#1b3b31);
+  box-shadow:inset 0 0 10px rgba(0,0,0,.5),0 0 14px rgba(74,170,125,.35)}
+.hlogo svg{width:13px;height:19px;flex:none}
+.hlogo .hwm{font-size:1.02rem;font-weight:bold;letter-spacing:-.3px;color:#f6ecd6;line-height:1;
+  text-shadow:0 0 9px rgba(255,240,200,.45)}
+.hlogo .hwm em{font-style:normal;color:#f0cf8e}
+body.onmap header .hlogo{display:none}
 h2{font-size:1.15rem;font-weight:normal;font-style:italic;margin:26px 0 10px;color:var(--brass)}
 section.card{background:var(--leather);border:1px solid var(--line);border-radius:6px;padding:16px}
 label,.lbl{display:block;margin:12px 0 4px;color:var(--muted);font-size:.92rem}
 input,select,textarea{width:100%;background:var(--oak);color:var(--parchment);border:1px solid var(--line);border-radius:4px;padding:10px;font:inherit;font-size:1rem}
 input:focus,select:focus,textarea:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--brass);outline-offset:1px}
 textarea{min-height:70px;resize:vertical}
-button{font:inherit;cursor:pointer;border-radius:4px;padding:11px 16px;border:1px solid var(--brass);background:var(--claret);color:var(--parchment);width:100%;margin-top:16px;font-size:1.02rem}
-button:hover{background:var(--claret2)}
+button{font:inherit;cursor:pointer;border-radius:4px;padding:11px 16px;border:1px solid var(--brass);background:var(--moss);color:var(--parchment);width:100%;margin-top:16px;font-size:1.02rem}
+button:hover{background:var(--moss2)}
 button.quiet{background:none;color:var(--muted);border-color:var(--line);width:auto;margin:0;padding:6px 12px;font-size:.9rem}
 button.quiet:hover{background:var(--leather2)}
 button:disabled{opacity:.6;cursor:wait}
@@ -104,6 +116,14 @@ body{background-image:
   background-attachment:fixed;background-repeat:no-repeat;background-size:cover;
   padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 /* ---------- log sub-tabs and places ---------- */
+#plMapWrap{position:relative;margin-top:14px;border:1px solid var(--line);border-radius:8px;
+  overflow:hidden;cursor:pointer}
+#plMap{height:150px;background:#140f0a;pointer-events:none}
+#plMap .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.93) contrast(.88) saturate(.55)}
+#plMap .leaflet-control-container{display:none}
+.plMapTap{position:absolute;right:8px;bottom:8px;z-index:500;background:rgba(23,17,13,.9);
+  border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.78rem;color:var(--brass)}
+
 #logTabs{margin:0 0 14px}
 .plRow{display:flex;justify-content:space-between;gap:10px;align-items:baseline;
   border-top:1px solid rgba(74,56,38,.7);padding:10px 0;cursor:pointer}
@@ -226,7 +246,7 @@ button.icon svg{width:19px;height:19px;fill:currentColor}
 #mapSheet .mGo{margin-top:12px}
 body.onmap header{position:fixed;z-index:500;left:0;right:0;top:0;padding:0;margin:0;border:none;
   background:none;pointer-events:none}
-body.onmap header h1{display:none}
+body.onmap header h1,body.onhome header .hlogo{display:none}
 body.onmap #menuBtn{pointer-events:auto;position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 10px);
   width:42px;height:42px;padding:0;margin:0;border-radius:50%;background:rgba(23,17,13,.94);
   border:1px solid var(--line);color:var(--brass);display:flex;align-items:center;justify-content:center;
@@ -632,7 +652,13 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
 <body>
 <div class="wrap">
   <header>
-    <h1>BeerLog</h1>
+    <button id="homeLogo" class="hlogo" type="button" aria-label="Home">
+      <span class="hframe"><span class="hpanel"><svg viewBox="0 0 44 62" fill="none" stroke="#f1e2c4"
+        stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path
+        d="M11 20h22l-2.6 36.5A4.6 4.6 0 0 1 25.8 61h-7.6a4.6 4.6 0 0 1-4.6-4.5z"/><path
+        d="M11 20c-1.8-1.6-1.6-4.6.6-5.8-.7-3.4 2.6-6.2 5.8-5 1.4-3.4 6.2-3.6 7.8-.3 3-1.6 6.6.8 6.4 4.2 2.4.9 3 4.2 1.4 6.9"/></svg><span
+        class="hwm">Beer<em>Log</em></span></span></span>
+    </button>
     <button id="menuBtn" class="quiet hidden" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false"></button>
   </header>
 
@@ -791,7 +817,7 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
   <section id="home" class="hidden">
     <div class="sign">
       <div class="frame"><div class="panel"><svg viewBox="0 0 44 62" fill="none" stroke="#f1e2c4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20h22l-2.6 36.5A4.6 4.6 0 0 1 25.8 61h-7.6a4.6 4.6 0 0 1-4.6-4.5z"/><path d="M11 20c-1.8-1.6-1.6-4.6.6-5.8-.7-3.4 2.6-6.2 5.8-5 1.4-3.4 6.2-3.6 7.8-.3 3-1.6 6.6.8 6.4 4.2 2.4.9 3 4.2 1.4 6.9"/><path d="M18 28v24M26 28v24" stroke-width="2.2" opacity=".55"/></svg><div class="wm">Beer<em>Log</em></div></div></div>
-      <div class="cap">Winnipeg &middot; est. 2026 &middot; <span id="verTag">v2.0</span></div>
+      <div class="cap">Winnipeg &middot; est. 2026 &middot; <span id="verTag">v2.1</span></div>
     </div>
     <div class="ledger">
       <div class="lg"><b id="hCk">&ndash;</b><span>Check-ins</span></div>
@@ -851,6 +877,7 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
       <section class="card" id="recent"></section>
 
       <h2>Your beers</h2>
+      <div id="beerSort" class="chips"></div>
       <section class="card" id="beerList"></section>
     </div>
     </div>
@@ -878,7 +905,9 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
       <div id="plMergeNote" class="meta">Every check-in here moves across and this one disappears. It cannot be undone.</div>
       <div id="plMsg" class="msg"></div>
     </section>
+    <div id="plMapWrap" class="hidden"><div id="plMap"></div><div class="plMapTap">Open on the map</div></div>
     <h2>Check-ins here</h2>
+    <div id="plCkSort" class="chips"></div>
     <section class="card" id="plCk"></section>
   </section>
 
@@ -2356,7 +2385,7 @@ $("logSearch").addEventListener("input", () => {
 function fmtWhenChip(v){
   const d = v ? new Date(v) : new Date();
   if (isNaN(d.getTime())) return "Now";
-  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " \u00b7 " +
+  return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) + " \u00b7 " +
          d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 }
 function ciRefresh(){
@@ -2777,6 +2806,7 @@ async function load(){
   allCk.forEach(r => {
     const s = stats[r.beer_id] || (stats[r.beer_id] = { n: 0, sum: 0, rated: 0 });
     s.n++; if (r.rating != null){ s.sum += parseFloat(r.rating); s.rated++; }
+    if (!s.last || r.checked_in_at > s.last) s.last = r.checked_in_at;
     if (r.venue_name && (!venues[r.venue_name] || r.venue_city)) venues[r.venue_name] = r.venue_city || "";
     (r.flavour_tags || []).forEach(t => { const f = beerFlav[r.beer_id] || (beerFlav[r.beer_id] = {}); f[t] = (f[t] || 0) + 1; });
   });
@@ -2805,12 +2835,27 @@ async function load(){
   });
 }
 
+let beerSort = "rating", beerN = 60;
 function renderBeerList(){
   const box = $("beerList"); box.innerHTML = "";
+  const sortBox = $("beerSort"); sortBox.innerHTML = "";
+  [["rating", "Highest rated"], ["recent", "Most recent"], ["n", "Most drunk"],
+   ["name", "By name"], ["brewery", "By brewery"]].forEach(o => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip" + (beerSort === o[0] ? " on" : ""); b.textContent = o[1];
+    b.addEventListener("click", () => { beerSort = o[0]; beerN = 60; renderBeerList(); });
+    sortBox.appendChild(b);
+  });
   if (!beers.length){ box.appendChild(div("empty", "No beers yet.")); return; }
-  const rows = beers.map(x => ({ beer: x, s: stats[x.id] })).sort((p, q) =>
-    ((avgOf(q.s) ?? -1) - (avgOf(p.s) ?? -1)) || p.beer.name.localeCompare(q.beer.name));
-  rows.forEach(({ beer, s }) => {
+  const lastOf = x => (stats[x.id] && stats[x.id].last) || "";
+  const rows = beers.map(x => ({ beer: x, s: stats[x.id] })).sort(
+    beerSort === "recent" ? (p, q) => lastOf(q.beer).localeCompare(lastOf(p.beer))
+    : beerSort === "n" ? (p, q) => ((q.s ? q.s.n : 0) - (p.s ? p.s.n : 0)) || p.beer.name.localeCompare(q.beer.name)
+    : beerSort === "name" ? (p, q) => p.beer.name.localeCompare(q.beer.name)
+    : beerSort === "brewery" ? (p, q) => (p.beer.brewery_name || "").localeCompare(q.beer.brewery_name || "") ||
+        p.beer.name.localeCompare(q.beer.name)
+    : (p, q) => ((avgOf(q.s) ?? -1) - (avgOf(p.s) ?? -1)) || p.beer.name.localeCompare(q.beer.name));
+  rows.slice(0, beerN).forEach(({ beer, s }) => {
     const avg = avgOf(s), row = div("entry hit"), top = div("top");
     top.appendChild(div("name", beer.name));
     if (avg != null) top.appendChild(starsEl(avg));
@@ -2820,6 +2865,13 @@ function renderBeerList(){
     row.addEventListener("click", () => goBeer(beer.id, "app"));
     box.appendChild(row);
   });
+  if (rows.length > beerN){
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "quiet";
+    b.textContent = "Show more (" + Math.min(60, rows.length - beerN) + " more)";
+    b.addEventListener("click", () => { beerN += 60; renderBeerList(); });
+    box.appendChild(b);
+  }
 }
 
 /* ---------- the beer page ---------- */
@@ -3194,6 +3246,7 @@ $("nav").addEventListener("click", e => {
 });
 
 /* ---------- map tab ---------- */
+let mapJumpTo = null;
 let mapObj = null, mapLayer = null, mapMode = "drank", mapPts = [], mapSel = null,
     mapReady = false, mapLoading = null, mapMeMark = null, mapFitted = false;
 
@@ -3415,6 +3468,15 @@ async function renderMap(){
   $("mapSheet").classList.add("hidden");
   setTimeout(() => {
     mapObj.invalidateSize();
+    if (mapJumpTo){
+      const j = mapJumpTo; mapJumpTo = null;
+      mapObj.setView([j.lat, j.lng], 15);
+      const hit = mapPts.find(p => lcv(p.name) === lcv(j.name));
+      mapFitted = true;
+      drawMapLayer();
+      if (hit) showMapSheet(hit);
+      return;
+    }
     drawMapLayer();
     if (!mapFitted && mapPts.length){ fitMap(); mapFitted = true; }
   }, 60);
@@ -3684,39 +3746,46 @@ async function estimateAll(rows){
 
 /* ---------- places that still need a pin ---------- */
 function renderFillPlaces(box){
-  $("fillWhy").textContent = "Places that never got coordinates, or that only landed on their city centre. " +
-    "Drop a pin and they appear on the map properly.";
-  const rows = venueRows.filter(v => v.lat == null || v.approx)
-    .map(v => ({ v: v, n: countAtPlace(v.name) }))
-    .sort((a, b) => b.n - a.n || a.v.name.localeCompare(b.v.name));
-  const placed = venueRows.length - rows.length;
-  $("fillBar").firstElementChild.style.width = (venueRows.length ? placed / venueRows.length * 100 : 0) + "%";
-  $("fillSum").innerHTML = "<b>" + placed + "</b> of " + venueRows.length + " places pinned exactly · " +
+  $("fillWhy").textContent = "Every brewery and venue you have used that is not pinned exactly \u2014 " +
+    "never looked up, or only placed on its city centre. Most check-ins first.";
+  /* everything you have actually used, not only what is already in the venues table */
+  const all = placeIndex("venue").map(p => ({ p: p, kind: "venue" }))
+    .concat(placeIndex("brewery").map(p => ({ p: p, kind: "brewery" })));
+  const rows = all.filter(x => x.p.pin !== "exact").sort((a, b) => b.p.n - a.p.n ||
+    a.p.name.localeCompare(b.p.name));
+  const placed = all.length - rows.length;
+  $("fillBar").firstElementChild.style.width = (all.length ? placed / all.length * 100 : 0) + "%";
+  $("fillSum").innerHTML = "<b>" + placed + "</b> of " + all.length + " places pinned exactly \u00b7 " +
     rows.length + " to go";
   if (!rows.length){
-    box.appendChild(div("empty", venueRows.length
+    box.appendChild(div("empty", all.length
       ? "Every place has a precise pin."
-      : "No places saved yet. Run places.html once to look them all up."));
+      : "No places yet. Check in somewhere and it will appear here."));
     return;
   }
   const list = div("card");
-  rows.forEach(r => {
+  rows.slice(0, 80).forEach(x => {
     const row = div("fPin");
     const t = div("");
-    const nm = div("fName"); nm.textContent = r.v.name;
+    const nm = div("fName"); nm.textContent = x.p.name;
     t.appendChild(nm);
-    t.appendChild(div("fCount", [r.v.kind === "brewery" ? "Brewery" : "Venue",
-      r.v.lat == null ? "not placed" : "city centre only", r.v.city].filter(Boolean).join(" · ") +
-      (r.n ? " · " + countText(r.n) : "")));
+    t.appendChild(div("fCount", [x.kind === "brewery" ? "Brewery" : "Venue",
+      x.p.pin === "none" ? "not placed" : "city centre only", x.p.city].filter(Boolean).join(" \u00b7 ") +
+      (x.p.n ? " \u00b7 " + countText(x.p.n) : "")));
     row.appendChild(t);
     const b = document.createElement("button");
-    b.type = "button"; b.textContent = r.v.lat == null ? "Place it" : "Move pin";
-    b.addEventListener("click", () => openPin(r.v));
+    b.type = "button"; b.textContent = x.p.pin === "none" ? "Place it" : "Move pin";
+    b.addEventListener("click", async () => {
+      placeKey = { kind: x.kind, name: x.p.name };
+      await placePin();
+    });
     row.appendChild(b);
     list.appendChild(row);
   });
   box.appendChild(list);
+  if (rows.length > 80) box.appendChild(div("meta", "Showing the first 80 of " + rows.length + "."));
 }
+
 function countAtPlace(name){
   const k = (name || "").toLowerCase();
   let n = 0;
@@ -3820,7 +3889,8 @@ $("fillBtn").addEventListener("click", () => { back(); setTimeout(() => goView("
 
 /* ---------- Log sub-tabs: beers, breweries, venues ---------- */
 let logTab = "beers", plSort = "n", plQ = "", plN = 40, plTimer = null;
-let placeKey = null, plEditing = false, plMergeTarget = null;
+let placeKey = null, plEditing = false, plMergeTarget = null, plCkSort = "recent";
+let plMapObj = null, plMapMark = null;
 
 /* the same place can be stored under several spellings; a write must cover them all */
 function rawNames(kind, name){
@@ -3974,6 +4044,7 @@ function renderPlace(){
 
   $("plEdit").classList.toggle("hidden", !plEditing);
   if (plEditing) buildPlaceEdit(p, kind);
+  placePreview(p);
 
   /* the check-ins */
   const byId = {}; beers.forEach(b => byId[b.id] = b);
@@ -3981,7 +4052,22 @@ function renderPlace(){
   const hits = allCk.filter(c => {
     const b = byId[c.beer_id];
     return kind === "brewery" ? (b && lcv(b.brewery_name) === k) : lcv(c.venue_name) === k;
-  }).sort((a, b) => (b.checked_in_at || "").localeCompare(a.checked_in_at || ""));
+  });
+  const sortBox = $("plCkSort"); sortBox.innerHTML = "";
+  [["recent", "Most recent"], ["rating", "Highest rated"], ["name", "By beer"],
+   ["style", "By style"]].forEach(o => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip" + (plCkSort === o[0] ? " on" : ""); b.textContent = o[1];
+    b.addEventListener("click", () => { plCkSort = o[0]; renderPlace(); });
+    sortBox.appendChild(b);
+  });
+  const rat = c => c.rating == null ? -1 : parseFloat(c.rating);
+  const nm = c => (byId[c.beer_id] || {}).name || "";
+  const sty = c => (byId[c.beer_id] || {}).style || "";
+  hits.sort(plCkSort === "rating" ? (a, b) => rat(b) - rat(a) || (b.checked_in_at || "").localeCompare(a.checked_in_at || "")
+    : plCkSort === "name" ? (a, b) => nm(a).localeCompare(nm(b))
+    : plCkSort === "style" ? (a, b) => sty(a).localeCompare(sty(b)) || nm(a).localeCompare(nm(b))
+    : (a, b) => (b.checked_in_at || "").localeCompare(a.checked_in_at || ""));
   const box = $("plCk"); box.innerHTML = "";
   if (!hits.length){ box.appendChild(div("empty", "No check-ins here yet.")); return; }
   hits.slice(0, 60).forEach(c => {
@@ -3994,13 +4080,39 @@ function renderPlace(){
       top.appendChild(r);
     }
     row.appendChild(top);
-    row.appendChild(div("sub", [kind === "brewery" ? b.style : b.brewery_name,
-      fmtDate(c.checked_in_at), c.serving_style].filter(Boolean).join(" · ")));
+    row.appendChild(div("sub", (kind === "brewery" ? [b.style] : [b.brewery_name, b.style])
+      .concat([fmtDate(c.checked_in_at), c.serving_style]).filter(Boolean).join(" · ")));
     if (c.notes) row.appendChild(div("note", c.notes));
     row.addEventListener("click", () => goBeer(c.beer_id, "place"));
     box.appendChild(row);
   });
   if (hits.length > 60) box.appendChild(div("meta", "Showing the 60 most recent of " + hits.length + "."));
+}
+
+/* a small still map of the place, which hands you over to the Map tab */
+async function placePreview(p){
+  const wrap = $("plMapWrap");
+  const v = p.row;
+  if (!v || v.lat == null){ wrap.classList.add("hidden"); return; }
+  wrap.classList.remove("hidden");
+  const ok = await ensureLeaflet();
+  if (!ok){ wrap.classList.add("hidden"); return; }
+  const ll = [+v.lat, +v.lng];
+  if (!plMapObj){
+    plMapObj = L.map("plMap", { zoomControl: false, attributionControl: false,
+      dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false,
+      touchZoom: false, keyboard: false, tap: false }).setView(ll, 14);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(plMapObj);
+    plMapMark = L.marker(ll, { icon: L.divIcon({ className: "", iconSize: [22, 22], iconAnchor: [11, 11],
+      html: '<div style="width:22px;height:22px;border-radius:50%;background:rgba(209,160,73,.85);' +
+            'border:2px solid #f0cf8e;box-shadow:0 2px 8px rgba(0,0,0,.6)"></div>' }) }).addTo(plMapObj);
+  } else {
+    plMapObj.setView(ll, v.approx ? 11 : 14);
+    plMapMark.setLatLng(ll);
+  }
+  wrap.querySelector(".plMapTap").textContent = v.approx
+    ? "City centre only \u00b7 open on the map" : "Open on the map";
+  setTimeout(() => plMapObj.invalidateSize(), 80);
 }
 
 function buildPlaceEdit(p, kind){
@@ -4164,6 +4276,16 @@ $("plSearch").addEventListener("input", () => {
   plTimer = setTimeout(() => { plQ = $("plSearch").value.trim(); plN = 40; renderPlaces(); }, 120);
 });
 $("plBack").addEventListener("click", () => back());
+$("homeLogo").addEventListener("click", () => goHome());
+$("plMapWrap").addEventListener("click", () => {
+  if (!placeKey) return;
+  const p = placeIndex(placeKey.kind).find(x => lcv(x.name) === lcv(placeKey.name));
+  if (!p || !p.row || p.row.lat == null) return;
+  mapMode = placeKey.kind === "brewery" ? "from" : "drank";
+  document.querySelectorAll("#mapTop .mSeg button").forEach(x => x.classList.toggle("on", x.dataset.mm === mapMode));
+  mapJumpTo = { lat: +p.row.lat, lng: +p.row.lng, name: p.name };
+  goView("map");
+});
 $("plEditBtn").innerHTML = svgIcon("mdiPencil");
 $("plEditBtn").addEventListener("click", () => { plEditing = !plEditing; renderPlace(); });
 $("plCancel").addEventListener("click", () => { plEditing = false; renderPlace(); });
