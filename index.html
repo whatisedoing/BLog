@@ -115,6 +115,14 @@ body{background-image:
   linear-gradient(165deg,#271c14 0%,#1a120d 48%,#110c08 100%);
   background-attachment:fixed;background-repeat:no-repeat;background-size:cover;
   padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
+.cimode{background:var(--brass);color:#1b1209;border-radius:999px;padding:3px 11px;
+  font-size:.74rem;letter-spacing:.6px;text-transform:uppercase;align-self:center}
+.ckedit{position:absolute;right:6px;top:6px;width:32px;height:32px;margin:0;padding:0;
+  border-radius:50%;background:rgba(23,17,13,.6);border:1px solid var(--line);color:var(--brass);
+  display:flex;align-items:center;justify-content:center;z-index:2}
+.ckedit svg{width:15px;height:15px;fill:currentColor}
+.entry{position:relative}
+.entry .top{padding-right:34px}
 /* ---------- log sub-tabs and places ---------- */
 #plMapWrap{position:relative;margin-top:14px;border:1px solid var(--line);border-radius:8px;
   overflow:hidden;cursor:pointer}
@@ -707,6 +715,7 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
         <div class="scrim"></div>
         <div class="cibar">
           <button id="ciBack" type="button" class="x" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4-4.6-4.6z"/></svg></button>
+          <span id="ciMode" class="cimode hidden">Editing</span>
           <div class="whenwrap"><span id="ciWhen">&nbsp;</span><svg viewBox="0 0 24 24" class="cv" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
             <input id="when" type="datetime-local" aria-label="Date and time of this check-in"></div>
         </div>
@@ -817,7 +826,7 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
   <section id="home" class="hidden">
     <div class="sign">
       <div class="frame"><div class="panel"><svg viewBox="0 0 44 62" fill="none" stroke="#f1e2c4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20h22l-2.6 36.5A4.6 4.6 0 0 1 25.8 61h-7.6a4.6 4.6 0 0 1-4.6-4.5z"/><path d="M11 20c-1.8-1.6-1.6-4.6.6-5.8-.7-3.4 2.6-6.2 5.8-5 1.4-3.4 6.2-3.6 7.8-.3 3-1.6 6.6.8 6.4 4.2 2.4.9 3 4.2 1.4 6.9"/><path d="M18 28v24M26 28v24" stroke-width="2.2" opacity=".55"/></svg><div class="wm">Beer<em>Log</em></div></div></div>
-      <div class="cap">Winnipeg &middot; est. 2026 &middot; <span id="verTag">v2.1</span></div>
+      <div class="cap">Winnipeg &middot; est. 2026 &middot; <span id="verTag">v2.2</span></div>
     </div>
     <div class="ledger">
       <div class="lg"><b id="hCk">&ndash;</b><span>Check-ins</span></div>
@@ -2367,6 +2376,7 @@ function renderLogSearch(){
     if (more) row.appendChild(div("sub", more));
     if (h.ci.notes) row.appendChild(div("note", h.ci.notes));
     row.addEventListener("click", () => goBeer(h.beer.id, "app"));
+    addCkEdit(row, h.ci.id);
     box.appendChild(row);
   });
   if (hits.length > logN){
@@ -2597,6 +2607,8 @@ function ciSetPhoto(url){
   if (url) img.src = url;
 }
 function resetCheckin(){
+  ciEdit = null; ciEditPhotoCleared = false;
+  if (typeof ciEditChrome === "function") ciEditChrome(false);
   fillBF("b"); $("scanNote").textContent = "";
   ["vname", "vcity", "notes"].forEach(id => { $(id).value = ""; });
   clearPhoto(); ciSetPhoto(null); setServing(""); selFlav.clear();
@@ -2611,6 +2623,99 @@ function resetCheckin(){
   setMsg($("saveMsg"), ""); $("saveBtn").disabled = false;
   if (typeof refreshClears === "function") refreshClears($("ci"));
 }
+/* editing an existing check-in reuses the whole check-in screen */
+let ciEdit = null, ciEditPhotoCleared = false;
+
+function openCheckinEdit(ck){
+  resetCheckin();
+  ciEdit = ck; ciEditPhotoCleared = false;
+  const beer = beers.find(b => b.id === ck.beer_id);
+  if (beer) fillBF("b", beer);
+  ciRefresh();
+  const r = ck.rating == null ? 3 : parseFloat(ck.rating);
+  $("rating").value = r; lastRating = r; updateRating();
+  setServing(ck.serving_style || "");
+  $("vname").value = ck.venue_name || "";
+  $("vcity").value = ck.venue_city || "";
+  if (ck.venue_city){ $("vcity").classList.remove("hidden"); $("vCityMore").textContent = "Hide city"; }
+  $("notes").value = ck.notes || "";
+  selFlav.clear(); (ck.flavour_tags || []).forEach(t => selFlav.add(t));
+  renderFlav();
+  if (ck.checked_in_at){
+    const d = new Date(ck.checked_in_at);
+    const pad = n => String(n).padStart(2, "0");
+    $("when").value = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
+      "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    $("ciWhen").textContent = fmtWhenChip($("when").value);
+  }
+  if (ck.photo_url){
+    signPhotos([ck.photo_url]).then(u => { if (ciEdit === ck && u[ck.photo_url]) ciSetPhoto(u[ck.photo_url]); });
+  }
+  ciEditChrome(true);
+  if (typeof refreshClears === "function") refreshClears($("ci"));
+  setView("ci");
+  const sc = document.querySelector("#ci .ciscroll"); if (sc) sc.scrollTop = 0;
+}
+
+/* the screen says "editing" rather than "checking in", and offers a delete */
+function ciEditChrome(on){
+  $("saveBtn").textContent = on ? "Save changes" : "Save check-in";
+  $("ciMode").classList.toggle("hidden", !on);
+  let del = $("ciDelete");
+  if (on && !del){
+    del = document.createElement("button");
+    del.id = "ciDelete"; del.type = "button"; del.className = "quiet";
+    del.addEventListener("click", deleteCheckinFromCi);
+    $("saveBtn").parentNode.insertBefore(del, $("saveBtn").nextSibling);
+  }
+  if (del){
+    del.classList.toggle("hidden", !on);
+    del.textContent = "Delete this check-in";
+  }
+  /* one check-in at a time while editing, so no adding beers to a flight */
+  ["flightAdd", "flightNote"].forEach(id => { const e = $(id); if (e) e.classList.toggle("hidden", on); });
+}
+
+async function deleteCheckinFromCi(){
+  if (!ciEdit) return;
+  const del = $("ciDelete");
+  if (del.dataset.armed !== "1"){
+    del.dataset.armed = "1";
+    del.textContent = "Tap again to delete for good";
+    setTimeout(() => { if (del){ del.dataset.armed = ""; del.textContent = "Delete this check-in"; } }, 4000);
+    return;
+  }
+  del.dataset.armed = ""; del.disabled = true;
+  setMsg($("saveMsg"), "Deleting\u2026");
+  try {
+    const r = await db.from("checkins").delete().eq("id", ciEdit.id);
+    if (r.error) throw r.error;
+    if (ciEdit.photo_url) await db.storage.from("photos").remove([ciEdit.photo_url]);
+    ciEdit = null;
+    await load();
+    setMsg($("saveMsg"), "Check-in deleted.", "ok");
+    setTimeout(() => { resetCheckin(); back(); }, 700);
+  } catch (e){
+    setMsg($("saveMsg"), "Could not delete it: " + e.message, "err");
+  }
+  del.disabled = false;
+}
+
+function goCheckinEdit(ck){ pushState({ view: "ci" }); openCheckinEdit(ck); }
+
+/* a pencil in the corner of a check-in row, wherever one is shown */
+function addCkEdit(row, id){
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "ckedit"; b.setAttribute("aria-label", "Edit this check-in");
+  b.innerHTML = svgIcon("mdiPencil");
+  b.addEventListener("click", ev => {
+    ev.stopPropagation();
+    const full = allCk.find(c => c.id === id);
+    if (full) goCheckinEdit(full);
+  });
+  row.appendChild(b);
+}
+
 function openCheckin(beer, typed){
   resetCheckin();
   if (beer) fillBF("b", beer);
@@ -2644,7 +2749,7 @@ $("flavBtn").addEventListener("click", () => {
   $("flavBtn").textContent = hid ? "Hide search" : "Search";
   if (hid) i.focus();
 });
-$("ciRm").addEventListener("click", () => { clearPhoto(); ciSetPhoto(null); });
+$("ciRm").addEventListener("click", () => { clearPhoto(); ciSetPhoto(null); ciEditPhotoCleared = true; });
 
 /* ---------- flights: several beers logged together ---------- */
 let flight = [], flightPick = false;
@@ -2831,6 +2936,7 @@ async function load(){
       ci.rating != null ? parseFloat(ci.rating).toFixed(2) : null].filter(Boolean).join(", ")));
     if (ci.notes) row.appendChild(div("note", ci.notes));
     row.addEventListener("click", () => goBeer(ci.beer_id, "app"));
+    addCkEdit(row, ci.id);
     box.appendChild(row);
   });
 }
@@ -2956,6 +3062,7 @@ async function openBeer(id, from){
       const im = document.createElement("img"); im.className = "ph"; im.loading = "lazy"; im.alt = "Photo from this check-in";
       im.src = photoUrls[ci.photo_url]; im.addEventListener("click", () => openPhoto(im.src)); row.appendChild(im);
     }
+    addCkEdit(row, ci.id);
     const del = document.createElement("button");
     del.className = "quiet"; del.textContent = "Delete"; del.style.marginTop = "6px";
     del.addEventListener("click", async () => {
@@ -3025,6 +3132,41 @@ $("saveBtn").addEventListener("click", async () => {
       }
     }
     const when = $("when").value ? new Date($("when").value).toISOString() : new Date().toISOString();
+
+    /* editing an existing check-in: change it in place and stop there */
+    if (ciEdit){
+      const edit = ciEdit;
+      let photoPath = edit.photo_url || null, oldPath = edit.photo_url || null;
+      if (photoBlob){
+        photoPath = currentUserId + "/" + edit.id + "-" + Date.now() + ".jpg";
+        const up = await db.storage.from("photos").upload(photoPath, photoBlob, { contentType: "image/jpeg" });
+        if (up.error) throw new Error("photo upload failed (" + up.error.message + ")");
+      } else if (ciEditPhotoCleared){
+        photoPath = null;
+      }
+      const upd = await db.from("checkins").update({
+        beer_id: beer.id, photo_url: photoPath,
+        rating: parseFloat($("rating").value),
+        serving_style: getServing() || null,
+        venue_name: $("vname").value.trim() || null,
+        venue_city: $("vcity").value.trim() || null,
+        flavour_tags: [...selFlav],
+        notes: $("notes").value.trim() || null,
+        checked_in_at: when
+      }).eq("id", edit.id);
+      if (upd.error){
+        if (photoPath && photoPath !== oldPath) await db.storage.from("photos").remove([photoPath]);
+        throw upd.error;
+      }
+      if (oldPath && oldPath !== photoPath) await db.storage.from("photos").remove([oldPath]);
+      await saveVenue($("vname").value, $("vcity").value);
+      await load();
+      setMsg($("saveMsg"), "Changes saved.", "ok");
+      setTimeout(() => { resetCheckin(); back(); }, 800);
+      $("saveBtn").disabled = false;
+      return;
+    }
+
     const ckId = crypto.randomUUID();
     let photoPath = null;
     if (photoBlob){
@@ -4084,6 +4226,7 @@ function renderPlace(){
       .concat([fmtDate(c.checked_in_at), c.serving_style]).filter(Boolean).join(" · ")));
     if (c.notes) row.appendChild(div("note", c.notes));
     row.addEventListener("click", () => goBeer(c.beer_id, "place"));
+    addCkEdit(row, c.id);
     box.appendChild(row);
   });
   if (hits.length > 60) box.appendChild(div("meta", "Showing the 60 most recent of " + hits.length + "."));
