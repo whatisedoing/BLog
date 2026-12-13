@@ -123,9 +123,9 @@ body{background-image:
   background:linear-gradient(180deg,rgba(47,82,68,.34),rgba(29,21,15,.6));
   border:1px solid rgba(143,192,164,.3);overflow:hidden}
 #hPrompt.go{cursor:pointer}
-.hpk{font-size:.6rem;letter-spacing:2.6px;text-transform:uppercase;color:#9fd0ba;
+.hpk{font-size:.56rem;letter-spacing:2.4px;text-transform:uppercase;color:#9fd0ba;
   font-family:system-ui,sans-serif;margin-bottom:3px}
-#hPromptText{font-size:.86rem;line-height:1.4;color:var(--parchment);
+#hPromptText{font-size:.78rem;line-height:1.42;color:#d9cdb4;
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 #hPromptNext{position:absolute;right:7px;top:7px;width:30px;height:30px;margin:0;padding:0;border-radius:50%;
   background:none;border:1px solid rgba(143,192,164,.35);color:#9fd0ba;font-size:1rem;line-height:1}
@@ -346,7 +346,7 @@ body.onhome header{position:relative;z-index:2}
 #home .lg+.lg:before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:1px;background:rgba(209,160,73,.18)}
 #home .lg b{display:block;font-size:clamp(1.45rem,3.3dvh,1.8rem);font-weight:normal;line-height:1.05;color:#e2b662}
 #home .lg span{display:block;margin-top:4px;font-size:.6rem;letter-spacing:2.2px;text-transform:uppercase;color:var(--muted);font-family:system-ui,sans-serif}
-#home .shelf{margin:auto 0}
+#home .shelf{margin:clamp(10px,2dvh,18px) 0 auto}
 #home .sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:clamp(5px,1dvh,9px)}
 #home .sh .t{font-size:.63rem;letter-spacing:3.2px;text-transform:uppercase;color:var(--muted);font-family:system-ui,sans-serif}
 #home button.link{width:auto;margin:0;padding:2px 0;border:none;background:none;color:var(--brass);
@@ -361,22 +361,13 @@ body.onhome header{position:relative;z-index:2}
 #home .im svg{width:62px;height:82px;opacity:.42}
 #home .cn{margin-top:clamp(5px,1dvh,8px);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--parchment)}
 #home .cm{font-size:.72rem;color:var(--brass);margin-top:2px;font-family:system-ui,sans-serif}
-#home .cta{display:block;width:100%;margin-top:clamp(10px,2.2dvh,20px);border:none;border-radius:15px;padding:clamp(12px,2dvh,17px) 0;
+#home .cta{display:block;width:100%;margin-top:clamp(10px,2.2dvh,20px);
+  border:2px solid rgba(209,160,73,.8);border-radius:15px;padding:clamp(13px,2.1dvh,18px) 0;
   font-family:Georgia,"Palatino Linotype",Palatino,serif;font-weight:bold;font-size:1.16rem;letter-spacing:3px;text-transform:uppercase;
-  color:#1b1209;background:linear-gradient(180deg,#e9bf6d,#c9933c);
-  box-shadow:0 1px 0 rgba(255,255,255,.42) inset,0 -2px 0 rgba(0,0,0,.26) inset,0 10px 26px rgba(201,147,60,.26)}
-#home .cta:hover{background:linear-gradient(180deg,#f0c87a,#d29c42)}
-#home .row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:clamp(7px,1.3dvh,10px)}
-#home .pill{width:auto;min-width:0;margin:0;border:2px solid rgba(209,160,73,.8);border-radius:14px;
-  background:linear-gradient(180deg,#36604e,#1f3a30);
-  padding:11px 4px 10px;text-align:center;color:inherit;font-size:1rem;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 14px rgba(0,0,0,.4)}
-#home .pill:hover{background:linear-gradient(180deg,#3d6c58,#254437)}
-#home .chip{width:30px;height:30px;margin:0 auto;border-radius:9px;display:grid;place-items:center;
-  background:rgba(0,0,0,.2);border:1px solid rgba(232,193,121,.45);color:#f0dcb0}
-#home .chip svg{width:17px;height:17px;fill:currentColor}
-#home .pl{display:block;margin-top:7px;font-size:.64rem;letter-spacing:1.3px;text-transform:uppercase;color:#f3e7d0;font-family:system-ui,sans-serif}
-#home .pn{display:block;font-size:.64rem;color:#a9c7b6;margin-top:2px;font-family:system-ui,sans-serif}
+  color:#f3e7d0;background:linear-gradient(180deg,#36604e,#1f3a30);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 18px rgba(0,0,0,.45)}
+#home .cta:hover{background:linear-gradient(180deg,#3d6c58,#254437)}
+
 /* ---------- menu ---------- */
 #menuBtn{width:auto;margin:0;padding:6px 8px;border-color:transparent;line-height:0}
 #menuBtn svg{width:26px;height:26px;fill:var(--brass)}
@@ -880,7 +871,7 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
   <section id="home" class="hidden">
     <div class="sign">
       <div class="frame"><div class="panel"><svg viewBox="0 0 44 62" fill="none" stroke="#f1e2c4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20h22l-2.6 36.5A4.6 4.6 0 0 1 25.8 61h-7.6a4.6 4.6 0 0 1-4.6-4.5z"/><path d="M11 20c-1.8-1.6-1.6-4.6.6-5.8-.7-3.4 2.6-6.2 5.8-5 1.4-3.4 6.2-3.6 7.8-.3 3-1.6 6.6.8 6.4 4.2 2.4.9 3 4.2 1.4 6.9"/><path d="M18 28v24M26 28v24" stroke-width="2.2" opacity=".55"/></svg><div class="wm">Beer<em>Log</em></div></div></div>
-      <div class="cap">Winnipeg &middot; est. 2026 &middot; <span id="verTag">v2.6</span></div>
+      <div class="cap">Winnipeg &middot; est. 2026 &middot; <span id="verTag">v2.7</span></div>
     </div>
     <div class="ledger">
       <div class="lg"><b id="hCk">&ndash;</b><span>Check-ins</span></div>
@@ -898,11 +889,6 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
       <div id="hBadges" class="hb"></div>
     </div>
     <button id="hCheckin" type="button" class="cta">Check in a beer</button>
-    <div class="row">
-      <button type="button" class="pill" data-go="badges"><span class="chip" id="pcBadge"></span><span class="pl">Badges</span><span class="pn" id="hBadge">&nbsp;</span></button>
-      <button type="button" class="pill" data-go="stats"><span class="chip" id="pcStat"></span><span class="pl">Stats</span><span class="pn" id="hYear">&nbsp;</span></button>
-      <button type="button" class="pill" data-go="beers"><span class="chip" id="pcBeer"></span><span class="pl">My beers</span><span class="pn" id="hTop">&nbsp;</span></button>
-    </div>
   </section>
 
   <section id="login" class="card hidden">
@@ -2001,16 +1987,6 @@ function renderHome(){
   $("hCk").textContent = allCk.length;
   $("hBeers").textContent = beers.length;
   $("hAvg").textContent = rated.length ? (rated.reduce((t, c) => t + parseFloat(c.rating), 0) / rated.length).toFixed(2) : "\u2013";
-  $("pcBadge").innerHTML = svgIcon("mdiStar");
-  $("pcStat").innerHTML = svgIcon("mdiChartBar");
-  $("pcBeer").innerHTML = svgIcon("mdiGlassMug");
-  try {
-    const bd = computeBadges("all");
-    $("hBadge").textContent = bd.reduce((t, b) => t + b.level, 0) + " earned";
-  } catch (e) { $("hBadge").textContent = ""; }
-  const y = new Date().getFullYear();
-  $("hYear").textContent = allCk.filter(c => new Date(c.checked_in_at).getFullYear() === y).length + " in " + y;
-  $("hTop").textContent = beers.length ? "by rating" : "";
 
   const byId = {}; beers.forEach(b => { byId[b.id] = b; });
   const recent = [...allCk].sort((a, b) => a.checked_in_at < b.checked_in_at ? 1 : a.checked_in_at > b.checked_in_at ? -1 : 0).slice(0, 3);
@@ -2070,11 +2046,7 @@ function renderHomeBadges(){
 function showHome(){ currentBeerId = null; setView("home"); window.scrollTo(0, 0); sizeHome(); load(); }
 $("hCheckin").addEventListener("click", () => goSearch());
 $("hAll").addEventListener("click", () => { goApp(); setTimeout(() => $("recent").scrollIntoView({ behavior: "smooth", block: "start" }), 80); });
-document.querySelectorAll("#home .pill").forEach(b => b.addEventListener("click", () => {
-  const go = b.dataset.go;
-  if (go === "beers"){ goApp(); setTimeout(() => $("beerList").scrollIntoView({ behavior: "smooth", block: "start" }), 80); }
-  else goView(go);
-}));
+
 
 /* ---------- search: pick a beer before checking in ---------- */
 const signCache = new Map();   /* path -> { url, until } */
