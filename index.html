@@ -115,8 +115,13 @@ body{background-image:
   linear-gradient(165deg,#271c14 0%,#1a120d 48%,#110c08 100%);
   background-attachment:fixed;background-repeat:no-repeat;background-size:cover;
   padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
+/* rows off screen skip layout and paint, which keeps long lists cheap */
+#logList .entry,#beerList .entry,#recent .entry,#plCk .entry,#dList .entry,#plList .plRow,#badgeList .badge{
+  content-visibility:auto;contain-intrinsic-size:auto 86px}
+#badgeList .badge{contain-intrinsic-size:auto 120px}
 #fx{position:fixed;inset:0;z-index:40;pointer-events:none}
 .gemsvg{display:block}
+.medal .gemsvg,.blvg .gemsvg{width:100%;height:100%}
 .gemsvg .gface{fill:color-mix(in srgb,var(--c) 18%,transparent);stroke:var(--c);stroke-width:1.6;
   stroke-linejoin:round}
 .gemsvg .ginner{fill:color-mix(in srgb,var(--c) 26%,transparent);stroke:var(--c);stroke-width:.9;
@@ -124,7 +129,8 @@ body{background-image:
 .gemsvg .gspokes line{stroke:var(--c);stroke-width:.65;opacity:.6}
 .gemsvg .gico{fill:var(--c)}
 .badge{cursor:pointer}
-.badge .medal{border:none;background:none;width:46px;height:46px}
+.badge{gap:14px;padding:14px 0}
+.badge .medal{border:none;background:none;width:92px;height:92px}
 .blvp{max-width:460px}
 .blvp .x{position:absolute;right:10px;top:10px;width:32px;height:32px;margin:0;padding:0;border-radius:50%;
   background:none;border:1px solid var(--line);color:var(--muted);line-height:1}
@@ -588,6 +594,9 @@ body.onsearch{overflow:hidden}
 #ci .bfabv{display:grid;grid-template-columns:.78fr .7fr 1.6fr;gap:8px;margin-top:9px}
 #ci .namerow{display:flex;align-items:stretch;gap:9px}
 #ci .namerow .f{flex:1;min-width:0;padding-top:10px;padding-bottom:11px}
+#ci .bfabv .scanic{width:42px}
+#ci .bfabv .scanic svg{width:21px;height:19px}
+#ci .scanic.hidden{display:none}
 #ci .scanic{flex:none;width:52px;margin:0;padding:0;border-radius:11px;display:grid;place-items:center;
   border:1px solid rgba(209,160,73,.55);background:linear-gradient(180deg,#36604e,#1f3a30);color:#f3e7d0}
 #ci .scanic:hover{background:linear-gradient(180deg,#3d6c58,#254437)}
@@ -637,6 +646,8 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
   background:radial-gradient(circle at 34% 28%,color-mix(in srgb,var(--c,#d1a049) 85%,#fff 15%),var(--c,#d1a049) 62%,#1d150f 130%);
   box-shadow:0 0 0 2px rgba(17,12,8,.9),0 0 0 4px var(--c,#d1a049),0 10px 26px rgba(0,0,0,.6)}
 .bmmedal svg{width:52px;height:52px;fill:#1b1209}
+.bmmedal.gem{background:none;box-shadow:none;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--c) 55%,transparent))}
+.bmmedal.gem svg{width:104px;height:104px;fill:none}
 .bmkicker{font-size:.64rem;letter-spacing:3.4px;text-transform:uppercase;color:var(--brass);font-family:system-ui,sans-serif}
 .bmname{font-size:1.45rem;line-height:1.2;margin-top:6px;color:var(--parchment)}
 .bmlevel{margin-top:5px;font-size:.84rem;color:var(--muted);font-family:system-ui,sans-serif}
@@ -714,7 +725,7 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
     </div>
     <div class="sdock">
       <div class="sbar">
-        <input id="sInput" type="search" autocomplete="off" enterkeyhint="search" placeholder="Search beers or breweries">
+        <input id="sInput" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search beers or breweries">
         <div class="sdiv"></div>
         <button id="sScan" type="button" aria-label="Scan a barcode"><svg viewBox="0 0 30 26" fill="currentColor" aria-hidden="true"><rect x="1" y="2" width="2.4" height="22" rx="1"/><rect x="5.4" y="2" width="1.2" height="22" rx=".6"/><rect x="8.6" y="2" width="3" height="22" rx="1"/><rect x="13.4" y="2" width="1.4" height="22" rx=".7"/><rect x="17" y="2" width="2.2" height="22" rx="1"/><rect x="21" y="2" width="1.2" height="22" rx=".6"/><rect x="24.2" y="2" width="3.2" height="22" rx="1"/></svg></button>
       </div>
@@ -856,7 +867,7 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
   <section id="home" class="hidden">
     <div class="sign">
       <div class="frame"><div class="panel"><svg viewBox="0 0 44 62" fill="none" stroke="#f1e2c4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20h22l-2.6 36.5A4.6 4.6 0 0 1 25.8 61h-7.6a4.6 4.6 0 0 1-4.6-4.5z"/><path d="M11 20c-1.8-1.6-1.6-4.6.6-5.8-.7-3.4 2.6-6.2 5.8-5 1.4-3.4 6.2-3.6 7.8-.3 3-1.6 6.6.8 6.4 4.2 2.4.9 3 4.2 1.4 6.9"/><path d="M18 28v24M26 28v24" stroke-width="2.2" opacity=".55"/></svg><div class="wm">Beer<em>Log</em></div></div></div>
-      <div class="cap">Winnipeg &middot; est. 2026 &middot; <span id="verTag">v2.3</span></div>
+      <div class="cap">Winnipeg &middot; est. 2026 &middot; <span id="verTag">v2.4</span></div>
     </div>
     <div class="ledger">
       <div class="lg"><b id="hCk">&ndash;</b><span>Check-ins</span></div>
@@ -893,7 +904,7 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
     </div>
     <div id="logPlaces" class="hidden">
       <div class="lsearch">
-        <input id="plSearch" type="search" autocomplete="off" placeholder="Search">
+        <input id="plSearch" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search">
       </div>
       <div id="plSort" class="chips"></div>
       <div id="plSum" class="meta"></div>
@@ -901,7 +912,7 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
     </div>
     <div id="logBeers">
     <div class="lsearch">
-      <input id="logSearch" type="search" autocomplete="off" placeholder="Search beers, breweries, venues, notes, dates">
+      <input id="logSearch" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search beers, breweries, venues, notes, dates">
       <div id="logHint" class="meta">Try a brewery, a flavour, a venue, a year, or a month like "Nov 2025".</div>
     </div>
 
@@ -1649,7 +1660,7 @@ function newBadgeNames(before){
 }
 function badgeRow(b){
   const row = div("badge"), medal = div("medal");
-  medal.innerHTML = gemSvg(b.level, b.tiers.length, b.icon, 46);
+  medal.innerHTML = gemSvg(b.level, b.tiers.length, b.icon, 92);
   row.setAttribute("role", "button"); row.tabIndex = 0;
   row.addEventListener("click", () => openBadgeLevels(b));
   const body = div(""); body.style.flex = "1";
@@ -2297,8 +2308,9 @@ let bmList = [], bmAt = 0, bmToBadges = false;
 function bmRender(){
   const b = bmList[bmAt]; if (!b) return;
   const medal = $("bmMedal");
-  medal.style.removeProperty("--c");
-  medal.innerHTML = gemSvg(b.level, b.levels, b.icon, 64);
+  medal.classList.add("gem");
+  medal.style.setProperty("--c", TIER_COLORS[Math.min((b.level || 1) - 1, TIER_COLORS.length - 1)]);
+  medal.innerHTML = gemSvg(b.level, b.levels, b.icon, 104);
   $("bmKicker").textContent = b.scope === "since" ? "Since BeerLog" : "Badge earned";
   $("bmName").textContent = b.plain;
   $("bmLevel").textContent = "Level " + b.level + " of " + b.levels + " \u00b7 " + b.need + " " + b.unit;
@@ -2429,14 +2441,14 @@ function renderLogSearch(){
   fillCkThumbs(box);
   if (hits.length > logN){
     const b = document.createElement("button");
-    b.type = "button"; b.className = "quiet"; b.textContent = "Show more (" + Math.min(40, hits.length - logN) + " more)";
-    b.addEventListener("click", () => { logN += 40; renderLogSearch(); });
+    b.type = "button"; b.className = "quiet"; b.textContent = "Show more (" + Math.min(25, hits.length - logN) + " more)";
+    b.addEventListener("click", () => { logN += 25; renderLogSearch(); });
     box.appendChild(b);
   }
 }
 $("logSearch").addEventListener("input", () => {
-  clearTimeout(logTimer); logN = 40;
-  logTimer = setTimeout(renderLogSearch, 120);
+  clearTimeout(logTimer); logN = 25;
+  logTimer = setTimeout(() => requestAnimationFrame(renderLogSearch), 170);
 });
 
 /* ---------- the check-in page ---------- */
@@ -2447,6 +2459,7 @@ function fmtWhenChip(v){
          d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 }
 function ciRefresh(){
+  if (typeof syncScanBtn === "function") syncScanBtn();
   const name = $("bname").value.trim(), brew = $("bbrewery").value.trim();
   const style = $("bstyle").value.trim(), abv = $("babv").value.trim();
   $("ciName").textContent = name || "New beer";
@@ -2648,6 +2661,13 @@ $("vCityMore").addEventListener("click", () => {
 });
 $("vNear").addEventListener("click", nearbyVenues);
 
+/* the scan button only takes up room while there is no barcode to show */
+function syncScanBtn(){
+  const b = $("bbarcode"), btn = $("scanBtn");
+  if (b && btn) btn.classList.toggle("hidden", !!b.value.trim());
+}
+$("bbarcode").addEventListener("input", syncScanBtn);
+
 function ciSetPhoto(url){
   const img = $("ciPhoto");
   img.classList.toggle("hidden", !url);
@@ -2761,18 +2781,41 @@ function addCkThumb(row, path){
   row.classList.add("withth");
   row.appendChild(th); row.appendChild(body);
 }
-/* one request for a whole list, using whatever is already signed */
-function fillCkThumbs(root){
-  const want = [...root.querySelectorAll(".ethumb[data-photo]")];
-  if (!want.length) return;
-  signPhotos([...new Set(want.map(t => t.dataset.photo))]).then(urls => {
-    want.forEach(t => {
+/* photos are signed and fetched only for rows near the screen, in one batch */
+let thumbObs = null, thumbQueue = [], thumbTimer = null;
+function flushThumbs(){
+  const batch = thumbQueue.splice(0, thumbQueue.length);
+  if (!batch.length) return;
+  signPhotos([...new Set(batch.map(t => t.dataset.photo))]).then(urls => {
+    batch.forEach(t => {
       const u = urls[t.dataset.photo]; if (!u) return;
       const img = document.createElement("img"); img.alt = "";
       img.onload = () => { t.innerHTML = ""; t.appendChild(img); };
       img.src = u;
     });
   });
+}
+function fillCkThumbs(root){
+  const want = [...root.querySelectorAll(".ethumb[data-photo]:not([data-seen])")];
+  if (!want.length) return;
+  if (!("IntersectionObserver" in window)){
+    want.forEach(t => { t.dataset.seen = "1"; thumbQueue.push(t); });
+    flushThumbs(); return;
+  }
+  if (!thumbObs){
+    thumbObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        thumbObs.unobserve(e.target);
+        if (e.target.dataset.seen) return;
+        e.target.dataset.seen = "1";
+        thumbQueue.push(e.target);
+      });
+      clearTimeout(thumbTimer);
+      thumbTimer = setTimeout(flushThumbs, 60);
+    }, { rootMargin: "300px 0px" });
+  }
+  want.forEach(t => thumbObs.observe(t));
 }
 
 /* a pencil in the corner of a check-in row, wherever one is shown */
@@ -2813,7 +2856,11 @@ $("brewMore").addEventListener("click", () => {
   box.classList.toggle("hidden", !hid);
   $("brewMore").textContent = hid ? "Hide details" : "Details";
 });
-$("bbrewery").addEventListener("input", () => breweryPills("b"));
+let pillTimer = null;
+$("bbrewery").addEventListener("input", () => {
+  clearTimeout(pillTimer);
+  pillTimer = setTimeout(() => breweryPills("b"), 180);
+});
 $("when").addEventListener("change", () => { $("ciWhen").textContent = fmtWhenChip($("when").value); });
 $("flavBtn").addEventListener("click", () => {
   const i = $("flavSearch"), hid = i.classList.contains("hidden");
@@ -2894,7 +2941,7 @@ $("sInput").addEventListener("input", () => {
   /* the label is cheap, so it keeps up with the keyboard; the rest waits for a pause */
   setAddLabel($("sInput").value.trim());
   clearTimeout(sInTimer);
-  sInTimer = setTimeout(runSearch, 150);
+  sInTimer = setTimeout(() => requestAnimationFrame(runSearch), 160);
 });
 $("sAdd").addEventListener("click", () => {
   const raw = $("sInput").value.trim();
@@ -4552,7 +4599,9 @@ document.querySelectorAll("#logTabs .tab").forEach(t =>
   t.addEventListener("click", () => setLogTab(t.dataset.lg)));
 $("plSearch").addEventListener("input", () => {
   clearTimeout(plTimer);
-  plTimer = setTimeout(() => { plQ = $("plSearch").value.trim(); plN = 40; renderPlaces(); }, 120);
+  plTimer = setTimeout(() => requestAnimationFrame(() => {
+    plQ = $("plSearch").value.trim(); plN = 40; renderPlaces();
+  }), 170);
 });
 $("plBack").addEventListener("click", () => back());
 $("homeLogo").addEventListener("click", () => goHome());
