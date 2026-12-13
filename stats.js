@@ -50,6 +50,16 @@ const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
     ".st-axis{display:flex;justify-content:space-between;color:var(--muted);font-size:.78rem;margin-top:4px}",
     ".st-cap{min-height:1.5em;margin-top:8px;font-size:.92rem}",
     ".st-sub{color:var(--muted);font-size:.88rem;margin:2px 0 4px}",
+    ".st-h{font-size:1rem;color:var(--brass);margin:18px 0 2px;font-weight:normal;font-style:italic}",
+    ".st-note{background:var(--leather);border:1px solid var(--line);border-radius:6px;padding:11px 12px;" +
+      "margin-top:10px;font-size:.92rem;line-height:1.5}",
+    ".st-note b{color:var(--brass);font-weight:normal}",
+    ".trow{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid rgba(74,56,38,.6)}",
+    ".trow:first-child{border-top:none}",
+    ".ty{width:42px;flex:none;color:var(--brass)}",
+    ".tmix{display:flex;gap:6px;flex-wrap:wrap}",
+    ".tpill{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.78rem;" +
+      "color:var(--parchment);cursor:pointer}",
     ".st-grp{margin:12px 0 0}",
     ".st-grp .lbl{margin:0 0 6px}",
     ".st-lrow{padding:7px 0}",
@@ -269,7 +279,8 @@ function tiles(parent, cur, prev, pl){
 function barChart(parent, items, o){
   o = o || {};
   const vals = items.map(i => i.v).filter(v => v != null);
-  const mx = o.max || Math.max(1, ...vals);
+  const base = o.base || 0;
+  const mx = (o.max || Math.max(1, ...vals)) - base;
   let top = -1, best = 0;
   items.forEach((it, i) => { if (it.v != null && it.v > best){ best = it.v; top = i; } });
   const chart = el("div", "st-chart"), cap = el("div", "st-cap");
@@ -278,7 +289,7 @@ function barChart(parent, items, o){
     col.setAttribute("role", "img"); col.setAttribute("aria-label", it.tip);
     if (items.length <= 13) col.appendChild(el("small", "", it.v == null ? "" : (o.vfmt ? o.vfmt(it.v) : String(it.v))));
     const bw = el("div", "st-bw"), bar = document.createElement("i");
-    bar.style.height = (it.v > 0 ? Math.max(2, Math.round(it.v / mx * 100)) : 0) + "px";
+    bar.style.height = (it.v > base ? Math.max(2, Math.round((it.v - base) / mx * 100)) : 0) + "px";
     bw.appendChild(bar); col.appendChild(bw);
     if (items.length <= 14) col.appendChild(el("small", "", it.lab));
     col.addEventListener("click", () => {
@@ -1202,6 +1213,143 @@ function wireGridZoom(svg, g, W, H, ix, iy){
 }
 
 
+/* ---------- how your drinking has changed over the years ---------- */
+function yearBuckets(all){
+  const by = {};
+  all.forEach(x => {
+    const y = new Date(x.ms).getFullYear();
+    const t = by[y] || (by[y] = { y: y, n: 0, sum: 0, rated: 0, abv: 0, abvN: 0,
+      ibu: 0, ibuN: 0, beers: new Set(), fams: {}, seen: new Set() });
+    t.n++;
+    if (x.r != null){ t.sum += x.r; t.rated++; }
+    const b = x.b || {};
+    if (b.id) t.beers.add(b.id);
+    if (b.abv != null && !isNaN(+b.abv)){ t.abv += +b.abv; t.abvN++; }
+    if (b.ibu != null && !isNaN(+b.ibu)){ t.ibu += +b.ibu; t.ibuN++; }
+    const f = b.style_family || (b.style ? familyOf(b.style) : "");
+    if (f) t.fams[f] = (t.fams[f] || 0) + 1;
+  });
+  const years = Object.keys(by).map(Number).sort((a, b) => a - b);
+  /* which beers were new that year, counted in order */
+  const everSeen = new Set();
+  years.forEach(y => {
+    const t = by[y];
+    t.fresh = 0;
+    [...t.beers].forEach(id => { if (!everSeen.has(id)){ everSeen.add(id); t.fresh++; } });
+    t.avg = t.rated ? t.sum / t.rated : null;
+    t.abvAvg = t.abvN ? t.abv / t.abvN : null;
+    t.ibuAvg = t.ibuN ? t.ibu / t.ibuN : null;
+    t.topFam = Object.keys(t.fams).sort((a, b) => t.fams[b] - t.fams[a])[0] || "";
+  });
+  return years.map(y => by[y]);
+}
+
+function trendsTab(root, all){
+  const rows = yearBuckets(all).filter(t => t.n >= 3);
+  if (rows.length < 2){
+    root.appendChild(el("div", "empty", "Once you have a couple of years logged, this is where the " +
+      "changes show up."));
+    return;
+  }
+  root.appendChild(el("div", "st-sub", "Each year of your log side by side. Tap a bar for its numbers."));
+
+  /* the headline: has your rating drifted? */
+  const first = rows.find(t => t.avg != null), last = [...rows].reverse().find(t => t.avg != null);
+  if (first && last && first !== last){
+    const d = last.avg - first.avg;
+    const word = Math.abs(d) < 0.08 ? "held steady at about " + last.avg.toFixed(2)
+      : (d > 0 ? "risen from " + first.avg.toFixed(2) + " to " + last.avg.toFixed(2)
+               : "fallen from " + first.avg.toFixed(2) + " to " + last.avg.toFixed(2));
+    const note = el("div", "st-note");
+    note.innerHTML = "Your average rating has <b>" + word + "</b> between " + first.y + " and " + last.y + "." +
+      (Math.abs(d) >= 0.08 ? (d > 0
+        ? " Either the beer is getting better or you are getting kinder."
+        : " Either the beer is getting worse or you are getting harder to please.") : "");
+    root.appendChild(note);
+  }
+
+  function section(title, sub, items, o){
+    root.appendChild(el("h3", "st-h", title));
+    if (sub) root.appendChild(el("div", "st-sub", sub));
+    const card = el("div", "card");
+    barChart(card, items, o || {});
+    root.appendChild(card);
+  }
+
+  section("Check-ins a year", "", rows.map(t => ({
+    lab: String(t.y).slice(2), full: String(t.y), v: t.n,
+    tip: t.y + ": " + plural(t.n, "check-in", "check-ins") + ", " + t.beers.size + " different beers"
+  })));
+
+  const ratedRows = rows.filter(t => t.avg != null);
+  if (ratedRows.length > 1){
+    const lo = Math.max(0, Math.floor(Math.min.apply(null, ratedRows.map(t => t.avg)) * 10) / 10 - 0.2);
+    const hi = Math.min(5, Math.ceil(Math.max.apply(null, ratedRows.map(t => t.avg)) * 10) / 10 + 0.1);
+    section("Average rating a year",
+      "The scale runs from " + lo.toFixed(1) + " to " + hi.toFixed(1) + " rather than 0 to 5, " +
+      "so the differences are visible. The exact figure is above each bar.",
+      ratedRows.map(t => ({
+        lab: String(t.y).slice(2), full: String(t.y), v: +t.avg.toFixed(2),
+        tip: t.y + ": " + t.avg.toFixed(2) + " across " + plural(t.rated, "rated check-in", "rated check-ins")
+      })), { max: hi, base: lo, vfmt: v => v.toFixed(2) });
+  }
+
+  section("New beers a year", "Beers you had never logged before that year.", rows.map(t => ({
+    lab: String(t.y).slice(2), full: String(t.y), v: t.fresh,
+    tip: t.y + ": " + t.fresh + " new, " + (t.n - t.fresh) + " repeats"
+  })));
+
+  const abvRows = rows.filter(t => t.abvAvg != null);
+  if (abvRows.length > 1){
+    section("Average strength a year", "", abvRows.map(t => ({
+      lab: String(t.y).slice(2), full: String(t.y), v: +t.abvAvg.toFixed(1),
+      tip: t.y + ": " + t.abvAvg.toFixed(1) + "% average ABV"
+    })), { vfmt: v => v.toFixed(1) });
+  }
+
+  const ibuRows = rows.filter(t => t.ibuAvg != null && t.ibuN >= 3);
+  if (ibuRows.length > 1){
+    section("Average bitterness a year", "From the beers that have an IBU recorded.", ibuRows.map(t => ({
+      lab: String(t.y).slice(2), full: String(t.y), v: Math.round(t.ibuAvg),
+      tip: t.y + ": " + Math.round(t.ibuAvg) + " IBU across " + t.ibuN + " beers"
+    })));
+  }
+
+  /* what you were drinking, year by year */
+  root.appendChild(el("h3", "st-h", "What you were drinking"));
+  root.appendChild(el("div", "st-sub", "The three styles you logged most each year."));
+  const card = el("div", "card");
+  rows.slice().reverse().forEach(t => {
+    const top3 = Object.keys(t.fams).sort((a, b) => t.fams[b] - t.fams[a]).slice(0, 3);
+    const r = el("div", "trow");
+    r.appendChild(el("div", "ty", String(t.y)));
+    const mix = el("div", "tmix");
+    top3.forEach(f => {
+      const pill = el("span", "tpill", f + " " + Math.round(t.fams[f] / t.n * 100) + "%");
+      pill.addEventListener("click", () => { if (window.statsOpenTag) statsOpenTag("family", f); });
+      mix.appendChild(pill);
+    });
+    if (!top3.length) mix.appendChild(el("span", "meta", "nothing with a style recorded"));
+    r.appendChild(mix);
+    card.appendChild(r);
+  });
+  root.appendChild(card);
+
+  /* anything that arrived or vanished */
+  const firstFams = new Set(Object.keys(rows[0].fams));
+  const lastFams = Object.keys(rows[rows.length - 1].fams);
+  const arrived = lastFams.filter(f => !firstFams.has(f));
+  const gone = [...firstFams].filter(f => lastFams.indexOf(f) < 0);
+  if (arrived.length || gone.length){
+    const n = el("div", "st-note");
+    const bits = [];
+    if (arrived.length) bits.push("<b>" + arrived.slice(0, 3).join(", ") + "</b> showed up in your log since " + rows[0].y);
+    if (gone.length) bits.push("<b>" + gone.slice(0, 3).join(", ") + "</b> dropped out of it");
+    n.innerHTML = bits.join(", and ") + ".";
+    root.appendChild(n);
+  }
+}
+
 /* ---------- entry point ---------- */
 function render(){
   const root = $("stBody"); if (!root) return;
@@ -1217,7 +1365,8 @@ function render(){
   root.innerHTML = "";
   const all = prep();
   if (!all.length){ root.appendChild(el("div", "empty", "Statistics will appear once you have some check-ins.")); return; }
-  if (S.tab === "grid") gridTab(root, all);
+  if (S.tab === "trends") trendsTab(root, all);
+  else if (S.tab === "grid") gridTab(root, all);
   else if (S.tab === "tags") tagsTab(root, all);
   else if (S.tab === "flavour") flavTab(root, all);
   else if (S.tab === "top") topTab(root, all);
@@ -1226,6 +1375,11 @@ function render(){
 }
 
 window.renderStats = render;
+window.statsGo = function(tab){
+  S.tab = tab || "overview";
+  if (window.goView) goView("stats");
+  render();
+};
 window.statsApply = function(st){
   if (!st) return;
   if (st.tab) S.tab = st.tab;
