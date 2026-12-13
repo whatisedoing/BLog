@@ -204,8 +204,7 @@ function bounds(R){
     let a = R.from ? parseISO(R.from) : today, b = R.to ? parseISO(R.to) : today;
     if (b < a){ const t = a; a = b; b = t; }
     from = a; to = addD(b, 1);
-    label = a.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) + " to " +
-            b.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+    label = fmtDate(a) + " to " + fmtDate(b);
     const days = Math.round((to - from) / 864e5);
     prev = mk(addD(from, -days), from); prevLabel = "the period before";
   }
@@ -380,14 +379,14 @@ function makeBuckets(startMs, endMs, g){
   return out;
 }
 function blabel(d, g, n){
-  if (g === "day") return n <= 14 ? String(d.getDate()) : d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "2-digit" });
-  if (g === "week") return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "2-digit" });
+  if (g === "day") return n <= 14 ? String(d.getDate()) : (MON_SHORT[d.getMonth()] + " " + d.getDate());
+  if (g === "week") return MON_SHORT[d.getMonth()] + " " + d.getDate();
   if (g === "month") return n <= 14 ? MON[d.getMonth()] : MON[d.getMonth()] + " " + d.getFullYear();
   return String(d.getFullYear());
 }
 function btip(d, g){
-  if (g === "day") return d.toLocaleDateString(undefined, { weekday: "short", year: "numeric", month: "short", day: "numeric" });
-  if (g === "week") return "Week of " + d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  if (g === "day") return d.toLocaleDateString(undefined, { weekday: "short" }) + " " + fmtDate(d);
+  if (g === "week") return "Week of " + fmtDate(d);
   if (g === "month") return MONL[d.getMonth()] + " " + d.getFullYear();
   return String(d.getFullYear());
 }
@@ -581,7 +580,7 @@ function yearTab(root, all){
     h2(root, "Badge levels earned");
     c = card(root);
     c.appendChild(el("div", "st-sub", plural(earned.length, "level", "levels") + " in " + Y + "."));
-    earned.forEach(e => highlight(c, new Date(e.ms).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }), e.t));
+    earned.forEach(e => highlight(c, fmtDate(new Date(e.ms)), e.t));
   }
 }
 

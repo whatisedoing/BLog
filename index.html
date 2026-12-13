@@ -119,13 +119,14 @@ body{background-image:
 #logList .entry,#beerList .entry,#recent .entry,#plCk .entry,#dList .entry,#plList .plRow,#badgeList .badge{
   content-visibility:auto;contain-intrinsic-size:auto 86px}
 #badgeList .badge{contain-intrinsic-size:auto 100px}
-#hPrompt{position:relative;margin:10px 0 2px;padding:10px 40px 11px 13px;border-radius:9px;
+#hPrompt{position:relative;flex:0 0 auto;margin:10px 0 2px;padding:9px 40px 10px 13px;border-radius:9px;
   background:linear-gradient(180deg,rgba(47,82,68,.34),rgba(29,21,15,.6));
-  border:1px solid rgba(143,192,164,.3);min-height:54px}
+  border:1px solid rgba(143,192,164,.3);overflow:hidden}
 #hPrompt.go{cursor:pointer}
 .hpk{font-size:.6rem;letter-spacing:2.6px;text-transform:uppercase;color:#9fd0ba;
   font-family:system-ui,sans-serif;margin-bottom:3px}
-#hPromptText{font-size:.9rem;line-height:1.42;color:var(--parchment)}
+#hPromptText{font-size:.86rem;line-height:1.4;color:var(--parchment);
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 #hPromptNext{position:absolute;right:7px;top:7px;width:30px;height:30px;margin:0;padding:0;border-radius:50%;
   background:none;border:1px solid rgba(143,192,164,.35);color:#9fd0ba;font-size:1rem;line-height:1}
 #fx{position:fixed;inset:0;z-index:40;pointer-events:none}
@@ -879,7 +880,7 @@ button.taglink:hover{background:none;text-decoration-color:var(--brass)}
   <section id="home" class="hidden">
     <div class="sign">
       <div class="frame"><div class="panel"><svg viewBox="0 0 44 62" fill="none" stroke="#f1e2c4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20h22l-2.6 36.5A4.6 4.6 0 0 1 25.8 61h-7.6a4.6 4.6 0 0 1-4.6-4.5z"/><path d="M11 20c-1.8-1.6-1.6-4.6.6-5.8-.7-3.4 2.6-6.2 5.8-5 1.4-3.4 6.2-3.6 7.8-.3 3-1.6 6.6.8 6.4 4.2 2.4.9 3 4.2 1.4 6.9"/><path d="M18 28v24M26 28v24" stroke-width="2.2" opacity=".55"/></svg><div class="wm">Beer<em>Log</em></div></div></div>
-      <div class="cap">Winnipeg &middot; est. 2026 &middot; <span id="verTag">v2.5</span></div>
+      <div class="cap">Winnipeg &middot; est. 2026 &middot; <span id="verTag">v2.6</span></div>
     </div>
     <div class="ledger">
       <div class="lg"><b id="hCk">&ndash;</b><span>Check-ins</span></div>
@@ -1126,8 +1127,14 @@ function familyOf(st){
 function setMsg(el, text, cls){ el.textContent = text; el.className = "msg " + (cls || ""); }
 function div(cls, text){ const d = document.createElement("div"); d.className = cls; if (text != null) d.textContent = text; return d; }
 function nowLocal(){ const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); }
-function fmtDate(iso){ return new Date(iso).toLocaleDateString(undefined, { year:"numeric", month:"short", day:"numeric" }); }
-function fmtTime(iso){ return new Date(iso).toLocaleTimeString(undefined, { hour:"numeric", minute:"2-digit" }); }
+const MON_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+/* always Month Day, Year, whatever the phone's locale would otherwise do */
+function fmtDate(iso){
+  const d = iso instanceof Date ? iso : new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  return MON_SHORT[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
+}
+function fmtTime(iso){ return (iso instanceof Date ? iso : new Date(iso)).toLocaleTimeString(undefined, { hour:"numeric", minute:"2-digit" }); }
 function avgOf(s){ return s && s.rated ? s.sum / s.rated : null; }
 function countText(n){ return n + (n === 1 ? " check-in" : " check-ins"); }
 function starsEl(r){
@@ -2473,8 +2480,7 @@ $("logSearch").addEventListener("input", () => {
 function fmtWhenChip(v){
   const d = v ? new Date(v) : new Date();
   if (isNaN(d.getTime())) return "Now";
-  return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) + " \u00b7 " +
-         d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  return fmtDate(d) + " \u00b7 " + fmtTime(d);
 }
 function ciRefresh(){
   if (typeof syncScanBtn === "function") syncScanBtn();
