@@ -66,11 +66,11 @@ summary{cursor:pointer;color:var(--brass);font-style:italic;padding:6px 0}
       <button id="erase" class="quiet hidden">Erase the saved Untappd links</button>
       <div id="progErase" class="msg"></div>
     </section>
-    <div class="meta"><a href="index.html">Back to BeerLog</a></div>
+    <div class="meta"><a href="../index.html">Back to BeerLog</a></div>
   </main>
 </div>
 
-<script src="config.js"></script>
+<script src="../js/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -233,7 +233,7 @@ async function start(){
   const s = await db.auth.getSession();
   if (!s.data.session){
     $("gateMsg").textContent = "You're not signed in on this page. Open BeerLog, sign in, then come back here.";
-    const a = document.createElement("a"); a.href = "index.html"; a.textContent = " Open BeerLog"; $("gateMsg").appendChild(a); return;
+    const a = document.createElement("a"); a.href = "../index.html"; a.textContent = " Open BeerLog"; $("gateMsg").appendChild(a); return;
   }
   uid = s.data.session.user.id;
   const col = await db.from("checkins").select("untappd_photo_url").limit(1);

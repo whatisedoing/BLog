@@ -14,23 +14,23 @@ A personal beer check-in log, installable on a phone home screen.
 | File | What it is |
 |---|---|
 | `index.html` | Main page: styles, screens and most of the logic |
-| `app-map.js` | Map tab |
-| `app-places.js` | Fill in the gaps, and brewery and venue pages |
-| `app-badges.js` | Badges |
-| `stats.js` | Statistics |
-| `config.js` | Supabase URL and publishable key |
-| `sw.js`, `manifest.webmanifest`, icons | Install and offline support |
+| `js/app-map.js` | Map tab |
+| `js/app-places.js` | Fill in the gaps, and brewery and venue pages |
+| `js/app-badges.js` | Badges |
+| `js/stats.js` | Statistics |
+| `js/config.js` | Supabase URL and publishable key |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Install and offline support |
 | `breweries-ca.json` | Canadian brewery list used by lookup |
 
 The scripts share globals and load in this order: map, places, badges, stats.
 
-### One-off tools (opened directly by address)
+### One-off tools (in `tools/`, opened directly by address)
 | File | What it is |
 |---|---|
-| `import.html` | Import an Untappd CSV export |
-| `photos.html` | Copy Untappd photos into private storage |
-| `places.html` | Look up map coordinates for venues and breweries |
-| `brewery-index.html` | Rebuild `breweries-ca.json` |
+| `tools/import.html` | Import an Untappd CSV export |
+| `tools/photos.html` | Copy Untappd photos into private storage |
+| `tools/places.html` | Look up map coordinates for venues and breweries |
+| `tools/brewery-index.html` | Rebuild `breweries-ca.json` |
 
 ## Backend and services
 - Database setup is saved in [`supabase/`](supabase/)

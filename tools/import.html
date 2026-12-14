@@ -66,7 +66,7 @@ a{color:var(--brass)}
   </section>
 </div>
 
-<script src="config.js"></script>
+<script src="../js/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -274,7 +274,7 @@ async function doImport(){
     $("bar").style.width = "100%";
     prog.className = "msg ok";
     prog.textContent = "Done. " + plan.todo.length + " check-ins and " + plan.newBeers.length + " new beers imported. ";
-    const a = document.createElement("a"); a.href = "index.html"; a.textContent = "Open BeerLog"; prog.appendChild(a);
+    const a = document.createElement("a"); a.href = "../index.html"; a.textContent = "Open BeerLog"; prog.appendChild(a);
     go.textContent = "Imported"; plan = null;
   } catch (e){
     prog.className = "msg err";
@@ -289,7 +289,7 @@ async function start(){
   const s = await db.auth.getSession();
   if (!s.data.session){
     $("gateMsg").textContent = "You're not signed in on this page. Open BeerLog, sign in, then come back here.";
-    const a = document.createElement("a"); a.href = "index.html"; a.textContent = " Open BeerLog"; $("gateMsg").appendChild(a); return;
+    const a = document.createElement("a"); a.href = "../index.html"; a.textContent = " Open BeerLog"; $("gateMsg").appendChild(a); return;
   }
   const t = await db.from("beers").select("untappd_bid").limit(1);
   const t2 = await db.from("checkins").select("untappd_checkin_id, untappd_photo_url").limit(1);

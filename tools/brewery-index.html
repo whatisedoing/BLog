@@ -36,7 +36,7 @@ code{background:#1b1410;padding:2px 6px;border-radius:5px;font-size:.85rem}
 
   <div class="card">
     <h2 style="margin-top:0">1. Load the seed</h2>
-    <p class="meta" id="seedMsg">Reads <code>breweries-ca.json</code> from this folder.</p>
+    <p class="meta" id="seedMsg">Reads <code>breweries-ca.json</code> from the main app folder.</p>
     <button id="loadBtn" type="button">Load seed file</button>
   </div>
 
@@ -106,7 +106,7 @@ function addRow(r){
 
 $("loadBtn").addEventListener("click", async () => {
   try {
-    const res = await fetch("breweries-ca.json", { cache: "no-store" });
+    const res = await fetch("../breweries-ca.json", { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     seed = await res.json();
     (seed.rows || []).forEach(addRow);

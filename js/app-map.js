@@ -125,8 +125,8 @@ function drawMapLayer(){
   });
   if (!mapPts.length){
     $("mapStat").innerHTML = "<span class='plate'>" + (mapMode === "drank"
-      ? "No venues placed yet \u2014 run places.html to put them on the map"
-      : "No breweries placed yet \u2014 run places.html to put them on the map") + "</span>";
+      ? "No venues placed yet \u2014 run tools/places.html to put them on the map"
+      : "No breweries placed yet \u2014 run tools/places.html to put them on the map") + "</span>";
     return;
   }
   const cities = new Set(mapPts.map(p => (p.city || "").toLowerCase()).filter(Boolean));
