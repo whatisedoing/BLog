@@ -33,8 +33,9 @@ The scripts share globals and load in this order: map, places, badges, stats.
 | `brewery-index.html` | Rebuild `breweries-ca.json` |
 
 ## Backend and services
+- Database setup is saved in [`supabase/`](supabase/)
 - Supabase project: **My Apps** (`wupafyrlpzxbvhpvpfvg`), shared with the other personal apps
-- Tables: `beers`, `checkins`, `venues`, `photos`; storage bucket: `photos`
+- Tables: `beers`, `checkins`, `venues`, `user_badges`; storage bucket: `photos`
 - Lookups: Open Brewery DB, Open Food Facts, OpenStreetMap (Nominatim, Overpass, map tiles)
 
 ## Updating
