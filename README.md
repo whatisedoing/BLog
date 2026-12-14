@@ -1,0 +1,41 @@
+# BeerLog
+
+A personal beer check-in log, installable on a phone home screen.
+
+## What it does
+- Check-ins with quarter-star ratings, serving style, flavours, venue and photo
+- Barcode scanning and brewery lookup
+- Log of beers, breweries and venues, with editing and merging
+- Stats, taste grid, year in review, badges and a map
+- Import from Untappd and CSV backup
+
+## Files
+### The app
+| File | What it is |
+|---|---|
+| `index.html` | Main page: styles, screens and most of the logic |
+| `app-map.js` | Map tab |
+| `app-places.js` | Fill in the gaps, and brewery and venue pages |
+| `app-badges.js` | Badges |
+| `stats.js` | Statistics |
+| `config.js` | Supabase URL and publishable key |
+| `sw.js`, `manifest.webmanifest`, icons | Install and offline support |
+| `breweries-ca.json` | Canadian brewery list used by lookup |
+
+The scripts share globals and load in this order: map, places, badges, stats.
+
+### One-off tools (opened directly by address)
+| File | What it is |
+|---|---|
+| `import.html` | Import an Untappd CSV export |
+| `photos.html` | Copy Untappd photos into private storage |
+| `places.html` | Look up map coordinates for venues and breweries |
+| `brewery-index.html` | Rebuild `breweries-ca.json` |
+
+## Backend and services
+- Supabase project: **My Apps** (`wupafyrlpzxbvhpvpfvg`), shared with the other personal apps
+- Tables: `beers`, `checkins`, `venues`, `photos`; storage bucket: `photos`
+- Lookups: Open Brewery DB, Open Food Facts, OpenStreetMap (Nominatim, Overpass, map tiles)
+
+## Updating
+Upload the changed files to `main`; GitHub Pages republishes on its own. Bump the version shown on the home screen (search `verTag` in `index.html`) with each new build.
